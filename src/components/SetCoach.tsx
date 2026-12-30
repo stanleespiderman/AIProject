@@ -12,16 +12,20 @@ interface SetCoachProps {
   sets: number;
   plan: SetPlan;
   rest: number;
-  onClose: () => void;
+  /** Sets already done, to carry on an exercise left halfway. */
+  log?: number[];
+  /** Called with the reps of every finished set, however the user leaves. */
+  onClose: (log: number[]) => void;
+  doneLabel?: string;
   /** Shown once every set is done. */
   finished?: ReactNode;
 }
 
-const PACES: { value: number | null; label: string }[] = [
+const PACES: { value: number; label: string }[] = [
   { value: 2, label: "2s" },
   { value: 3, label: "3s" },
   { value: 4, label: "4s" },
-  { value: null, label: "I'll tap" },
+  { value: 5, label: "5s" },
 ];
 
 const MOOD: Record<CoachState["phase"], TallyMood> = { setup: "ready", ready: "ready", work: "work", rest: "rest", done: "win" };
@@ -63,12 +67,12 @@ function useWakeLock() {
   }, []);
 }
 
-/** Full-screen set: Tally counts at a pace (or on taps), marks each rep on the wall and times the rest. */
-export function SetCoach({ name, sets, plan, rest, onClose, finished }: SetCoachProps) {
+/** Full-screen set: Tally counts at a pace and each rep on the wall, then times the rest. */
+export function SetCoach({ name, sets, plan, rest, log, onClose, doneLabel = "Done", finished }: SetCoachProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [state, send] = useReducer(
     coachReducer,
-    { kind: plan.kind, target: plan.target, perSide: plan.perSide, sets, rest, pace: 3 },
+    { kind: plan.kind, target: plan.target, perSide: plan.perSide, sets, rest, pace: 3, log },
     initCoach,
   );
   const [voice, setVoice] = useStoredState<boolean>(STORAGE_KEYS.coachVoice, true);
@@ -105,7 +109,6 @@ export function SetCoach({ name, sets, plan, rest, onClose, finished }: SetCoach
   const big = phase === "ready" || phase === "rest" ? left : hold ? config.target - count : count;
   const unit =
     phase === "ready" ? "Get set" : phase === "rest" ? "Rest" : hold ? "seconds left" : `of ${config.target}`;
-  const marks = phase === "setup" ? 0 : count;
   const along = phase === "work" ? Math.min(count / config.target, 1) : 0.5;
 
   return (
@@ -114,7 +117,7 @@ export function SetCoach({ name, sets, plan, rest, onClose, finished }: SetCoach
       aria-label={`Set coach: ${name}`}
       onCancel={(e) => {
         e.preventDefault();
-        onClose();
+        onClose(state.log);
       }}
       className="m-0 h-dvh max-h-none w-full max-w-none bg-slate text-chalk backdrop:bg-slate"
     >
@@ -139,22 +142,29 @@ export function SetCoach({ name, sets, plan, rest, onClose, finished }: SetCoach
             >
               Voice {voice ? "on" : "off"}
             </button>
-            <button type="button" onClick={onClose} aria-label="Leave set" className="grid size-11 place-items-center rounded-md border border-chalk/25">
+            <button type="button" onClick={() => onClose(state.log)} aria-label="Leave set" className="grid size-11 place-items-center rounded-md border border-chalk/25">
               <Close width={18} height={18} />
             </button>
           </div>
         </div>
 
-        <div className="flex flex-1 flex-col justify-end py-4 [@media(max-height:640px)]:py-2">
+        <div className="relative flex flex-1 flex-col justify-end py-4 [@media(max-height:640px)]:py-2">
           {phase === "setup" ? (
             <Setup state={state} max={plan.max} onChange={(c) => send({ type: "configure", config: c })} />
           ) : phase === "done" ? (
-            <p className="text-center font-display text-6xl leading-none font-extrabold uppercase">Wall&apos;s full</p>
+            <div className="text-center">
+              <p className="font-display text-6xl leading-none font-extrabold uppercase">All sets done</p>
+              <Correct state={state} onCorrect={(by) => send({ type: "correct", by })} />
+            </div>
           ) : (
             <div className="text-center">
               <p className="font-display text-[9rem] [@media(max-height:640px)]:text-8xl leading-[0.85] font-extrabold tabular-nums">{big}</p>
               <p className="mt-2 text-lg text-chalk/65">{paused ? "Paused" : unit}</p>
-              {!hold && <TallyMarks count={marks} />}
+              {phase === "rest" ? (
+                <Correct state={state} onCorrect={(by) => send({ type: "correct", by })} />
+              ) : (
+                !hold && <TallyMarks count={count} />
+              )}
             </div>
           )}
 
@@ -172,16 +182,16 @@ export function SetCoach({ name, sets, plan, rest, onClose, finished }: SetCoach
               </div>
             </div>
           </div>
+          {/* Hands are busy mid-set, so the whole wall is the stop button. */}
+          {phase === "work" && (
+            <button type="button" aria-label="Stop this set" className="absolute inset-0" onClick={() => send({ type: "skip" })} />
+          )}
         </div>
+        {phase === "work" && <p className="shrink-0 text-center text-sm text-chalk/65">Tap the wall to stop early</p>}
 
         {phase === "setup" && (
           <button type="button" className={main} onClick={() => send({ type: "start" })}>
             Start set
-          </button>
-        )}
-        {phase === "work" && !hold && config.pace === null && (
-          <button type="button" className={`${main} py-7 [@media(max-height:640px)]:py-4`} disabled={paused} onClick={() => send({ type: "tap" })}>
-            Tap each rep
           </button>
         )}
         {(phase === "work" || phase === "rest" || phase === "ready") && (
@@ -189,21 +199,18 @@ export function SetCoach({ name, sets, plan, rest, onClose, finished }: SetCoach
             <button type="button" className={side} onClick={() => send({ type: "togglePause" })}>
               {paused ? "Resume" : "Pause"}
             </button>
-            {phase === "work" && !hold && (
-              <button type="button" className={side} disabled={count === 0} onClick={() => send({ type: "undo" })}>
-                Undo rep
+            {phase !== "work" && (
+              <button type="button" className={side} onClick={() => send({ type: "skip" })}>
+                {phase === "rest" ? "Skip rest" : "Go now"}
               </button>
             )}
-            <button type="button" className={side} onClick={() => send({ type: "skip" })}>
-              {phase === "work" ? "End set" : phase === "rest" ? "Skip rest" : "Go now"}
-            </button>
           </div>
         )}
         {phase === "done" && (
           <>
             {finished}
-            <button type="button" className={`${main} mt-3`} onClick={onClose}>
-              Done
+            <button type="button" className={`${main} mt-3`} onClick={() => onClose(state.log)}>
+              {doneLabel}
             </button>
           </>
         )}
@@ -264,8 +271,30 @@ function Setup({
   );
 }
 
+/** Fix the last set's number while resting. Ignoring it keeps Tally's count. */
+function Correct({ state, onCorrect }: { state: CoachState; onCorrect: (by: number) => void }) {
+  const last = state.log.at(-1) ?? 0;
+  const btn = "grid size-12 place-items-center rounded-md border border-chalk/25 text-xl font-semibold disabled:opacity-35";
+  return (
+    <div className="mt-4 flex items-center justify-center gap-4">
+      <button type="button" aria-label="One less" className={btn} disabled={last === 0} onClick={() => onCorrect(-1)}>
+        −
+      </button>
+      <p className="min-w-28" aria-live="polite">
+        <span className="block font-display text-3xl leading-none font-extrabold tabular-nums">
+          {last} {state.config.kind === "hold" ? "sec" : last === 1 ? "rep" : "reps"}
+        </span>
+        <span className="text-sm text-chalk/65">Last set. Right?</span>
+      </p>
+      <button type="button" aria-label="One more" className={btn} onClick={() => onCorrect(1)}>
+        +
+      </button>
+    </div>
+  );
+}
+
 /** Chalk marks in fives, the last one struck across. */
-function TallyMarks({ count }: { count: number }) {
+export function TallyMarks({ count }: { count: number }) {
   const groups = Array.from({ length: Math.ceil(count / 5) }, (_, g) => Math.min(5, count - g * 5));
   return (
     <div className="mt-5 flex min-h-12 flex-wrap justify-center gap-x-4 gap-y-2" aria-hidden="true">

@@ -127,5 +127,6 @@ export async function pushEquipment(equipment: EquipmentId[]): Promise<void> {
 export function clearLocalAccountData(): void {
   writeJSON(STORAGE_KEYS.votes, {});
   writeJSON(STORAGE_KEYS.moves, {});
+  writeJSON(STORAGE_KEYS.workout, null);
   writeJSON(STORAGE_KEYS.equipment, []);
 }

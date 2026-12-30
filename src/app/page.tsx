@@ -62,8 +62,11 @@ export default function Home() {
 
       <BottomBar>
         <ButtonLink href="/equipment">
-          Start
+          Quick set
           <ArrowRight />
+        </ButtonLink>
+        <ButtonLink href="/workout" variant="secondary" size="md" className="mt-2 w-full">
+          Plan a full workout
         </ButtonLink>
       </BottomBar>
     </>

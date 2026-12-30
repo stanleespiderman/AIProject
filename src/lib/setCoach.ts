@@ -1,6 +1,7 @@
 /**
  * The rep counter behind Tally, as pure functions: one TICK per second in, state out.
- * It paces or records reps. It can't see the user, so it never claims to have checked one.
+ * It paces reps and can't see the user, so the count can be corrected during the rest,
+ * when their hands are free. Nothing needs a tap mid-set.
  */
 
 export interface SetPlan {
@@ -35,8 +36,8 @@ export interface CoachConfig {
   perSide: boolean;
   sets: number;
   rest: number;
-  /** Seconds per rep. null = the user taps each rep. */
-  pace: number | null;
+  /** Seconds per rep. */
+  pace: number;
 }
 
 export interface CoachState {
@@ -46,28 +47,35 @@ export interface CoachState {
   side: 1 | 2;
   /** Reps (or seconds held) in the current set and side. */
   count: number;
-  /** Seconds into the current rep, when paced. */
+  /** Seconds into the current rep. */
   beat: number;
   /** Seconds left in "ready" and "rest". */
   left: number;
   paused: boolean;
+  /** Reps (or seconds) of every finished set. Per-side sets store the weaker side. */
+  log: number[];
+  /** Side one's count while side two is running. */
+  sideOne: number;
 }
 
 export type CoachAction =
   | { type: "configure"; config: Partial<CoachConfig> }
-  | { type: "start" | "tick" | "tap" | "undo" | "togglePause" | "skip" };
+  | { type: "correct"; by: number }
+  | { type: "start" | "tick" | "togglePause" | "skip" };
 
-export function initCoach(config: CoachConfig): CoachState {
-  return { config, phase: "setup", set: 1, side: 1, count: 0, beat: 0, left: 0, paused: false };
+/** Pass the log of an exercise left halfway to carry on from the next set. */
+export function initCoach({ log = [], ...config }: CoachConfig & { log?: number[] }): CoachState {
+  return { config, phase: "setup", set: log.length + 1, side: 1, count: 0, beat: 0, left: 0, paused: false, log, sideOne: 0 };
 }
 
 const ready = (s: CoachState): CoachState => ({ ...s, phase: "ready", left: READY_SECONDS, count: 0, beat: 0, paused: false });
 
 /** The current set (or side) is over, whether or not the target was reached. */
 function endSet(s: CoachState): CoachState {
-  if (s.config.perSide && s.side === 1) return ready({ ...s, side: 2 });
-  if (s.set >= s.config.sets) return { ...s, phase: "done", paused: false };
-  return { ...s, phase: "rest", left: s.config.rest, paused: false };
+  if (s.config.perSide && s.side === 1) return ready({ ...s, side: 2, sideOne: s.count });
+  const log = [...s.log, s.config.perSide ? Math.min(s.sideOne, s.count) : s.count];
+  if (s.set >= s.config.sets) return { ...s, log, phase: "done", paused: false };
+  return { ...s, log, phase: "rest", left: s.config.rest, paused: false };
 }
 
 function addOne(s: CoachState): CoachState {
@@ -83,10 +91,9 @@ export function coachReducer(s: CoachState, a: CoachAction): CoachState {
       return s.phase === "setup" ? ready(s) : s;
     case "togglePause":
       return s.phase === "setup" || s.phase === "done" ? s : { ...s, paused: !s.paused };
-    case "tap":
-      return s.phase === "work" && !s.paused && s.config.kind === "reps" && s.config.pace === null ? addOne(s) : s;
-    case "undo":
-      return s.phase === "work" && s.count > 0 ? { ...s, count: s.count - 1, beat: 0 } : s;
+    case "correct":
+      if (s.phase !== "rest" && s.phase !== "done") return s;
+      return { ...s, log: s.log.map((n, i) => (i === s.log.length - 1 ? Math.max(0, n + a.by) : n)) };
     case "skip":
       if (s.phase === "work") return endSet(s);
       if (s.phase === "ready") return { ...s, phase: "work", left: 0, paused: false };
@@ -98,7 +105,6 @@ export function coachReducer(s: CoachState, a: CoachAction): CoachState {
       if (s.phase === "rest") return s.left > 1 ? { ...s, left: s.left - 1 } : ready({ ...s, set: s.set + 1, side: 1 });
       if (s.phase === "work") {
         if (s.config.kind === "hold") return addOne(s);
-        if (s.config.pace === null) return s;
         return s.beat + 1 >= s.config.pace ? addOne(s) : { ...s, beat: s.beat + 1 };
       }
       return s;

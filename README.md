@@ -95,7 +95,11 @@ Results are a two-column grid of tiles (difficulty dots, name, muscle groups). T
 
 ### Tally, the set coach
 
-"Do it with Tally" on an open tile starts a full-screen set. Tally (`src/components/Tally.tsx`, original artwork) counts at a chosen pace or on taps, says the count out loud, marks each rep on the wall and times the rest. He **does not detect reps**: the pace is a metronome. The logic is a pure reducer in `src/lib/setCoach.ts`. Distances, intervals and other uncountable formats don't get the button.
+"Do it with Tally" on an open tile starts a full-screen set. Tally (`src/components/Tally.tsx`, original artwork) counts at a chosen pace, says the count out loud, marks each rep on the wall and times the rest. He **does not detect reps**: the pace is a metronome, and the count can be corrected during the rest. Mid-set the whole screen is the stop button, because the user's hands are full. The logic is a pure reducer in `src/lib/setCoach.ts`. Distances, intervals and other uncountable formats don't get the button.
+
+### Workouts and the wall
+
+`/workout` plans a session before it starts: pick up to 3 muscles (biceps and triceps are separate here), kit and length. `buildWorkout()` in `src/lib/workout.ts` splits the exercises between them, varies movement patterns, puts compound lifts first, leaves out advanced lifts the user hasn't marked, and adds at most two moves that are new to them. Each finished set lays a brick, one row per exercise. When every exercise is done or skipped, three hits break the wall and the workout is over. Progress is kept in `localStorage`, so a refresh or a locked phone doesn't lose it.
 
 ### How the flow works
 
@@ -121,6 +125,7 @@ All keys are listed in `STORAGE_KEYS` in `src/lib/constants.ts`:
 | `whatnext:equipment` | Last equipment selection |
 | `whatnext:votes` | `{ [exerciseId]: 1 \| -1 }` |
 | `whatnext:moves` | `{ [exerciseId]: "known" \| "learned" }`; unmarked = new to the user |
+| `whatnext:workout` | The workout in progress |
 | `whatnext:coach-voice` | Whether Tally counts out loud |
 | `whatnext:disclaimer-ack` | Disclaimer dismissed |
 | `whatnext:shuffles` | Unused: Shuffle is free and unlimited |

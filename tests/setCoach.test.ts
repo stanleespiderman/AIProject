@@ -4,7 +4,7 @@ import { EXERCISES } from "../src/data/exercises";
 import { coachReducer, initCoach, parsePlan, parseRest, READY_SECONDS, type CoachAction, type CoachConfig, type CoachState } from "../src/lib/setCoach";
 
 const config: CoachConfig = { kind: "reps", target: 8, perSide: false, sets: 2, rest: 10, pace: 3 };
-const run = (s: CoachState, type: Exclude<CoachAction["type"], "configure">, times = 1) => {
+const run = (s: CoachState, type: Exclude<CoachAction["type"], "configure" | "correct">, times = 1) => {
   for (let i = 0; i < times; i++) s = coachReducer(s, { type });
   return s;
 };
@@ -38,17 +38,29 @@ test("a paced set takes target x pace seconds, rests, then finishes", () => {
   assert.equal(run(s, "tick", 24).phase, "done");
 });
 
-test("tap mode counts taps, never the clock", () => {
-  const s = run(working({ pace: null }), "tick", 60);
-  assert.equal(s.count, 0);
-  assert.equal(run(s, "tap", 3).count, 3);
-  assert.equal(run(run(s, "tap", 3), "undo").count, 2);
-  assert.equal(run(s, "tap", 8).phase, "rest");
+test("pause stops everything", () => {
+  assert.equal(run(run(working(), "togglePause"), "tick", 30).count, 0);
 });
 
-test("taps don't add to a paced set, and pause stops everything", () => {
-  assert.equal(run(working(), "tap", 5).count, 0);
-  assert.equal(run(run(working(), "togglePause"), "tick", 30).count, 0);
+test("stopping early logs what was done, and only the last set can be corrected", () => {
+  let s = run(run(working(), "tick", 15), "skip");
+  assert.deepEqual([s.phase, s.log], ["rest", [5]]);
+  s = coachReducer(s, { type: "correct", by: -1 });
+  assert.deepEqual(s.log, [4]);
+  s = coachReducer(run(run(run(s, "skip"), "skip"), "tick", 24), { type: "correct", by: 2 });
+  assert.deepEqual([s.phase, s.log], ["done", [4, 10]]);
+  assert.deepEqual(coachReducer(working(), { type: "correct", by: 1 }).log, []);
+});
+
+test("an exercise left halfway carries on from the next set", () => {
+  const s = initCoach({ ...config, log: [8] });
+  assert.equal(s.set, 2);
+  assert.deepEqual(run(run(run(s, "start"), "skip"), "tick", 24).log, [8, 8]);
+});
+
+test("per-side sets log the weaker side", () => {
+  const s = run(run(run(working({ perSide: true }), "tick", 24), "skip"), "tick", 9);
+  assert.deepEqual(run(s, "skip").log, [3]);
 });
 
 test("per-side sets do both sides before resting", () => {
