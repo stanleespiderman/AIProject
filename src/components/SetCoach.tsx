@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useReducer, useRef, type ReactNode } from "react";
+import { useEffect, useReducer, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { STORAGE_KEYS } from "@/lib/constants";
 import { coachLine, coachReducer, initCoach, spokenCue, type CoachState, type SetPlan } from "@/lib/setCoach";
 import { useStoredState } from "@/lib/storage";
@@ -28,23 +28,98 @@ const PACES: { value: number; label: string }[] = [
   { value: 5, label: "5s" },
 ];
 
-/** What Tally does now, where he stands (0 to 1 along the floor) and whether he runs there leftwards. */
-function stage({ phase, paused, config, count }: CoachState): { play: TallyAnimation[]; at: number; left?: boolean } {
-  const along = config.target > 0 ? count / config.target : 0;
-  if (paused) return { play: ["rest"], at: phase === "work" ? along : 0.5 };
-  switch (phase) {
-    case "setup":
-      return { play: ["idle"], at: 0.5 };
-    case "ready": // back to the start of the wall
-      return { play: ["run", "idle"], at: 0, left: true };
-    case "work":
-      if (count === 0 || config.kind === "hold") return { play: ["idle"], at: along };
-      return { play: ["mark", "run", "idle"], at: along };
-    case "rest":
-      return { play: ["run", "rest"], at: 0.5, left: along > 0.5 };
-    case "done":
-      return { play: ["run", "cheer"], at: 0.5, left: along > 0.5 };
+/** A spot on the wall: that many gaps between marks plus that many Tally widths from the left. */
+type Spot = [gaps: number, widths: number];
+const RUN_UP: Spot = [0, -0.12]; // so his tip starts left of the first mark
+const LAND: Spot = [3, 0.1]; // his tip has just passed the fourth
+const MIDDLE: Spot = [1.5, 0];
+const css = ([gaps, widths]: Spot) => `calc(var(--g) * ${gaps} + var(--s) * ${widths})`;
+/** Where he waits after `count` reps. The fifth of every five starts from the run-up. */
+const spotAfter = (count: number): Spot => (count % 5 === 4 ? RUN_UP : [count % 5, 0]);
+
+/** What Tally does, from where to where, and how many reps of the current five are on the wall. */
+function stage({ phase, config, count, side, sideOne }: CoachState): { play: TallyAnimation[]; from: Spot; to: Spot; marks: number } {
+  if (phase === "setup") return { play: ["idle"], from: MIDDLE, to: MIDDLE, marks: 0 };
+  if (config.kind === "hold") {
+    const along: Spot = [(3 * count) / config.target, 0];
+    if (phase === "work") return { play: ["idle"], from: along, to: along, marks: 0 };
+    if (phase === "ready") return { play: ["run", "idle"], from: MIDDLE, to: [0, 0], marks: 0 };
+    return { play: ["run", phase === "rest" ? "rest" : "cheer"], from: along, to: MIDDLE, marks: 0 };
   }
+  // Between sets (or sides) the last count stays up, and reaching the target still earns its mark.
+  const reps = phase === "ready" ? (side === 2 ? sideOne : 0) : count;
+  const marks = reps === 0 ? 0 : ((reps - 1) % 5) + 1;
+  const drawing = reps > 0 && (phase === "work" || reps >= config.target);
+  const to = phase === "work" ? spotAfter(count) : phase === "ready" ? spotAfter(0) : MIDDLE;
+  const then: TallyAnimation = phase === "rest" ? "rest" : phase === "done" ? "cheer" : "idle";
+  if (phase === "work" && !drawing) return { play: ["idle"], from: to, to, marks };
+  if (!drawing) return { play: ["run", then], from: phase === "ready" ? MIDDLE : spotAfter(reps), to, marks };
+  if (marks === 5) return { play: ["strike", "run", then], from: RUN_UP, to, marks };
+  return { play: ["mark", "run", then], from: spotAfter(reps - 1), to, marks };
+}
+
+/** The stretch of wall Tally works on: up to five marks, and him. */
+function Stage({ state, settled }: { state: CoachState; settled: boolean }) {
+  const { play, from, to, marks } = stage(state);
+  // Paused, or just resumed: he doesn't draw the last mark again.
+  const now: TallyAnimation[] = state.paused ? ["rest"] : settled ? play.slice(-1) : play;
+  const drawing = now[0] === "mark" || now[0] === "strike";
+  const gliding = now[0] === "strike";
+  const start = gliding ? LAND : from;
+  const rough = ([gaps, widths]: Spot) => gaps * 0.3 + widths;
+  const vars = { "--from": css(from), "--land": css(LAND), "--to": css(to) } as CSSProperties;
+  const working = state.phase === "work" && state.config.kind === "reps";
+  return (
+    <div className="[container-type:inline-size] [--s:12rem] [@media(max-height:640px)]:[--s:8rem]">
+      <div className="relative mt-8 h-36 border-b-2 border-chalk/40 [--g:calc((100cqw-var(--s))/3)] [@media(max-height:640px)]:mt-3 [@media(max-height:640px)]:h-24" data-marks={marks}>
+        {[0, 1, 2, 3].slice(0, marks).map((i) => (
+          <span
+            key={i}
+            className="absolute w-[calc(var(--s)*0.032)] rotate-3 rounded-full bg-chalk"
+            style={{
+              left: `calc(var(--g) * ${i} + var(--s) * 0.827)`,
+              bottom: "calc(var(--s) * 0.19)",
+              height: "calc(var(--s) * 0.52)",
+              // His sprite draws this one; the wall keeps it once he lets go.
+              animation: drawing && i === marks - 1 ? "crack 0.01s 0.54s both" : undefined,
+            }}
+          />
+        ))}
+        {marks === 5 && (
+          <svg
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            className="absolute overflow-visible"
+            style={{
+              left: "calc(var(--s) * 0.735)",
+              width: "calc(var(--g) * 3 + var(--s) * 0.22)",
+              bottom: "calc(var(--s) * 0.26)",
+              height: "calc(var(--s) * 0.38)",
+              animation: gliding ? "tally-line 0.5s 0.25s linear both" : undefined,
+            }}
+          >
+            <path d="M0 100L100 0" className="stroke-chalk [stroke-width:calc(var(--s)*0.032)]" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          </svg>
+        )}
+        <div
+          className="absolute left-0 bottom-[calc(var(--s)*-0.057)]"
+          style={{
+            ...vars,
+            transform: "translate(var(--to), 0)",
+            transition: gliding ? "none" : `transform 560ms linear ${drawing ? 720 : 0}ms`,
+            animation: gliding ? "tally-glide 1560ms linear" : undefined,
+          }}
+        >
+          <Tally
+            key={`${state.paused}-${settled}-${state.phase}-${state.set}-${state.side}-${working ? state.count : ""}`}
+            play={now}
+            runLeft={rough(to) < rough(start)}
+            className="size-(--s)"
+          />
+        </div>
+      </div>
+    </div>
+  );
 }
 
 const main = "min-h-16 w-full shrink-0 rounded-md bg-tape font-display text-2xl font-extrabold tracking-wide text-slate uppercase transition active:scale-[0.98]";
@@ -93,6 +168,7 @@ export function SetCoach({ name, sets, plan, rest, log, onClose, doneLabel = "Do
     initCoach,
   );
   const [voice, setVoice] = useStoredState<boolean>(STORAGE_KEYS.coachVoice, true);
+  const [resumed, setResumed] = useState("");
   const { config, phase, count, left, paused } = state;
   const hold = config.kind === "hold";
   useWakeLock();
@@ -126,8 +202,7 @@ export function SetCoach({ name, sets, plan, rest, log, onClose, doneLabel = "Do
   const big = phase === "ready" || phase === "rest" ? left : hold ? config.target - count : count;
   const unit =
     phase === "ready" ? "Get set" : phase === "rest" ? "Rest" : hold ? "seconds left" : `of ${config.target}`;
-  const { play, at, left: leftwards } = stage(state);
-  const marking = play[0] === "mark";
+  const moment = `${phase}-${state.set}-${state.side}-${count}`;
 
   return (
     <dialog
@@ -189,20 +264,7 @@ export function SetCoach({ name, sets, plan, rest, log, onClose, doneLabel = "Do
           <p className="mt-6 text-center text-lg font-semibold text-balance [@media(max-height:640px)]:mt-3" role="status">
             {line}
           </p>
-          <div className="relative mt-8 h-36 [@media(max-height:640px)]:mt-3 border-b-2 [@media(max-height:640px)]:h-24 border-chalk/40">
-            <div
-              className="absolute -bottom-[11px] -translate-x-1/2 transition-[left] ease-linear [@media(max-height:640px)]:-bottom-2"
-              // He marks the wall first, then runs on to the next spot.
-              style={{ left: `${16 + at * 68}%`, transitionDuration: "560ms", transitionDelay: marking ? "720ms" : "0ms" }}
-            >
-              <Tally
-                key={paused ? "paused" : `${phase}-${state.set}-${state.side}-${phase === "work" && !hold ? count : ""}`}
-                play={play}
-                flipFirst={leftwards}
-                className="size-48 [@media(max-height:640px)]:size-32"
-              />
-            </div>
-          </div>
+          <Stage state={state} settled={resumed === moment} />
           {/* Hands are busy mid-set, so the whole wall is the stop button. */}
           {phase === "work" && (
             <button type="button" aria-label="Stop this set" className="absolute inset-0" onClick={() => send({ type: "skip" })} />
@@ -217,7 +279,10 @@ export function SetCoach({ name, sets, plan, rest, log, onClose, doneLabel = "Do
         )}
         {(phase === "work" || phase === "rest" || phase === "ready") && (
           <div className="mt-3 flex shrink-0 gap-2">
-            <button type="button" className={side} onClick={() => send({ type: "togglePause" })}>
+            <button type="button" className={side} onClick={() => {
+                setResumed(moment);
+                send({ type: "togglePause" });
+              }}>
               {paused ? "Resume" : "Pause"}
             </button>
             {phase !== "work" && (

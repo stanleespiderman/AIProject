@@ -7,6 +7,7 @@ const SHEET = [
   { name: "idle", ms: 1100 },
   { name: "run", ms: 560 },
   { name: "mark", ms: 720 },
+  { name: "strike", ms: 1000 },
   { name: "rest", ms: 1300 },
   { name: "smash", ms: 640 },
   { name: "cheer", ms: 760 },
@@ -18,8 +19,8 @@ export type TallyAnimation = (typeof SHEET)[number]["name"];
 interface TallyProps {
   /** Played in order, once each; the last one loops. Change `key` to start over. */
   play: [TallyAnimation, ...TallyAnimation[]] | TallyAnimation[];
-  /** Mirror the first animation, for running left. */
-  flipFirst?: boolean;
+  /** Mirror his run, for running left. */
+  runLeft?: boolean;
   /** Sets the size. The sprite is square with headroom for jumps. */
   className?: string;
 }
@@ -28,7 +29,7 @@ interface TallyProps {
  * Tally, WhatNxt's coach: a worn stick of gym chalk with taped wrists. Original artwork.
  * Decorative: whatever he says is rendered as text next to him.
  */
-export function Tally({ play, flipFirst = false, className = "" }: TallyProps) {
+export function Tally({ play, runLeft = false, className = "" }: TallyProps) {
   const [step, setStep] = useState(0);
   const index = Math.min(step, play.length - 1);
   const last = index === play.length - 1;
@@ -40,7 +41,7 @@ export function Tally({ play, flipFirst = false, className = "" }: TallyProps) {
     animation: last
       ? `tally-loop ${SHEET[row].ms}ms steps(${FRAMES}) infinite`
       : `tally ${SHEET[row].ms}ms steps(${FRAMES}, jump-none) both`,
-    transform: flipFirst && index === 0 && !last ? "scaleX(-1)" : undefined,
+    transform: runLeft && play[index] === "run" ? "scaleX(-1)" : undefined,
   };
   return <span key={index} aria-hidden="true" data-tally={play[index]} className={`block ${className}`} style={style} onAnimationEnd={() => setStep(index + 1)} />;
 }

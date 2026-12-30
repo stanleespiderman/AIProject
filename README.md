@@ -97,7 +97,7 @@ Results are a two-column grid of tiles (difficulty dots, name, muscle groups). T
 
 "Do it with Tally" on an open tile starts a full-screen set. Tally (original artwork) counts at a chosen pace, says the count out loud, marks each rep on the wall and times the rest. He **does not detect reps**: the pace is a metronome, and the count can be corrected during the rest. Mid-set the whole screen is the stop button, because the user's hands are full. The logic is a pure reducer in `src/lib/setCoach.ts`. Distances, intervals and other uncountable formats don't get the button.
 
-His sprite sheet, `public/tally/sprites.webp`, is drawn by `scripts/build-tally-sprites.mjs`: six animations (idle, run, mark, rest, smash, cheer) of 8 frames, each frame a pose in that file. He is the chalk, so he marks reps with his own head. Change a pose, run `npm run build:tally`, and add `-- --preview <dir>` to get a GIF. `<Tally play={["mark", "run", "idle"]} />` plays them in order and loops the last one. With reduced motion on, he holds still.
+His sprite sheet, `public/tally/sprites.webp`, is drawn by `scripts/build-tally-sprites.mjs`: seven animations (idle, run, mark, strike, rest, smash, cheer) of 8 frames, each frame a pose in that file. He is the chalk, so he marks reps with his own head, and flies across the first four to strike the fifth. Change a pose, run `npm run build:tally`, and add `-- --preview <dir>` to get a GIF. `<Tally play={["mark", "run", "idle"]} />` plays them in order and loops the last one. With reduced motion on, he holds still.
 
 ### Workouts and the wall
 

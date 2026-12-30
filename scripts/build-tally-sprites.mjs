@@ -41,22 +41,27 @@ const mix = (a, b, t) => P(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t);
 const line = (pts) => "M" + pts.map((p) => `${f(p.x)} ${f(p.y)}`).join("L");
 const stroke = (d, color, w) => `<path d="${d}" stroke="${color}" stroke-width="${w}"/>`;
 
+/** A soft, hose-like arm: it curves instead of folding, so a hand close to the body never leaves a sharp elbow. */
 function arm(shoulder, target, bend, { far = false, tail = 0 }) {
-  const hand = clampReach(shoulder, target, 47);
-  const elbow = joint(shoulder, hand, 23, 25, bend);
-  const skin = far ? C.shade : C.chalk;
-  const t1 = mix(elbow, hand, 0.35), t2 = mix(elbow, hand, 0.82);
-  const ang = (Math.atan2(hand.y - elbow.y, hand.x - elbow.x) * 180) / Math.PI;
-  let s = stroke(line([shoulder, elbow, hand]), C.ink, 14) + stroke(line([shoulder, elbow, hand]), skin, 9);
-  // The loose end of the wrist tape trails the movement.
-  const a = (tail * Math.PI) / 180;
-  const mid = P(t2.x + Math.cos(a) * 9, t2.y + Math.sin(a) * 9 + 2);
-  const end = P(t2.x + Math.cos(a + 0.35) * 19, t2.y + Math.sin(a + 0.35) * 19);
-  s += `<path d="M${f(t2.x)} ${f(t2.y)}Q${f(mid.x)} ${f(mid.y)} ${f(end.x)} ${f(end.y)}" stroke="${far ? C.tapeDark : C.tape}" stroke-width="4.5"/>`;
-  s += stroke(line([t1, t2]), far ? C.tapeDark : C.tape, 11);
-  const w = mix(t1, t2, 0.5), nx = -(t2.y - t1.y) / 12, ny = (t2.x - t1.x) / 12;
-  s += stroke(line([P(w.x + nx * 5, w.y + ny * 5), P(w.x - nx * 5, w.y - ny * 5)]), far ? C.tape : C.tapeDark, 1.6);
-  s += `<g transform="translate(${f(hand.x)} ${f(hand.y)}) rotate(${f(ang)})"><rect x="-7" y="-8" width="16" height="16" rx="6.5" fill="${skin}" stroke="${C.ink}" stroke-width="2.6"/><path d="M4 -3.2h4.4M4 1.4h4.4" stroke="${C.deep}" stroke-width="1.6"/></g>`;
+  const hand = clampReach(shoulder, target, 46);
+  const dx = hand.x - shoulder.x, dy = hand.y - shoulder.y;
+  const d = Math.max(Math.hypot(dx, dy), 0.01);
+  const bulge = Math.min(Math.sqrt(Math.max(46 * 46 - d * d, 0)) * 0.55, 17) * bend;
+  const mid = P(shoulder.x + dx * 0.5 - (dy / d) * bulge, shoulder.y + dy * 0.5 + (dx / d) * bulge);
+  const on = (t) => mix(mix(shoulder, mid, t), mix(mid, hand, t), t);
+  const curve = `M${f(shoulder.x)} ${f(shoulder.y)}Q${f(mid.x)} ${f(mid.y)} ${f(hand.x)} ${f(hand.y)}`;
+  const skin = far ? C.shade : C.chalk, tape = far ? C.tapeDark : C.tape, fold = far ? C.tape : C.tapeDark;
+  let s = stroke(curve, C.ink, 15) + stroke(curve, skin, 9.6);
+  // Loose end of the tape: thin, and tied at the forearm so it never reads as a finger.
+  const t1 = on(0.5), t2 = on(0.82), a = (tail * Math.PI) / 180;
+  const m = P(t1.x + Math.cos(a) * 7, t1.y + Math.sin(a) * 7 + 1.5), e = P(t1.x + Math.cos(a + 0.3) * 14, t1.y + Math.sin(a + 0.3) * 14);
+  s += `<path d="M${f(t1.x)} ${f(t1.y)}Q${f(m.x)} ${f(m.y)} ${f(e.x)} ${f(e.y)}" stroke="${tape}" stroke-width="2.8"/>`;
+  s += `<path d="${line([t1, on(0.66), t2])}" stroke="${tape}" stroke-width="11.4" stroke-linecap="butt"/>`;
+  const w = on(0.66), nx = -(t2.y - t1.y), ny = t2.x - t1.x, n = Math.hypot(nx, ny) || 1;
+  s += stroke(line([P(w.x + (nx / n) * 4.6, w.y + (ny / n) * 4.6), P(w.x - (nx / n) * 4.6, w.y - (ny / n) * 4.6)]), fold, 1.6);
+  // A closed fist: knuckles forward, thumb folded across the side facing his body.
+  const ang = (Math.atan2(hand.y - mid.y, hand.x - mid.x) * 180) / Math.PI;
+  s += `<g transform="translate(${f(hand.x)} ${f(hand.y)}) rotate(${f(ang)}) scale(1 ${bend})"><path d="M-6 -7.5Q3 -10.5 9 -7Q12.5 -4 12 1Q11.5 8 4 8.8Q-4 9.4 -7 6.5Z" fill="${skin}" stroke="${C.ink}" stroke-width="2.8"/><path d="M-3 6.5Q-1 1.2 5.4 2.4" stroke="${C.ink}" stroke-width="2.2"/></g>`;
   return s;
 }
 
@@ -116,17 +121,20 @@ function frame(p, seed) {
   const at = (lx, ly) => P(x + lx * sx * Math.cos(r) - ly * sy * Math.sin(r), hipY + lx * sx * Math.sin(r) + ly * sy * Math.cos(r));
   const foot = (o) => P(x + o[0], GROUND - (o[1] ?? 0));
   const hand = (o) => P(x + o[0], hipY + o[1]);
+  const near = arm(at(23, p.front ? -19 : -35), hand(p.R), p.Rb ?? -1, { tail: p.tail ?? 80 });
   // Shadow stays on the floor and shrinks as he leaves it.
   const shade = Math.max(0.35, 1 - y / 70);
   return (
-    `<ellipse cx="${x}" cy="${GROUND + 3}" rx="${f(34 * shade)}" ry="${f(4.5 * shade)}" fill="#000" opacity=".35"/>` +
+    (p.air ? "" : `<ellipse cx="${x}" cy="${GROUND + 3}" rx="${f(34 * shade)}" ry="${f(4.5 * shade)}" fill="#000" opacity=".35"/>`) +
     `<g filter="url(#boil${seed})" fill="none" stroke-linecap="round" stroke-linejoin="round">` +
     (p.back ?? "") +
-    arm(at(-25, -40), hand(p.L), p.Lb ?? 1, { far: true, tail: p.tail ?? 100 }) +
     leg(at(-12, -3), foot(p.l), { far: true, tilt: p.lt ?? 0, bend: p.lb ?? -1 }) +
     leg(at(12, -3), foot(p.r), { tilt: p.rt ?? 0, bend: p.rb ?? -1 }) +
+    // Arms grow out from behind his sides. front: the near arm crosses his body.
+    arm(at(-22, -35), hand(p.L), p.Lb ?? 1, { far: true, tail: p.tail ?? 100 }) +
+    (p.front ? "" : near) +
     `<g transform="translate(${f(x)} ${f(hipY)}) rotate(${lean}) scale(${sx} ${sy})">${BODY}${face(p)}</g>` +
-    arm(at(25, -40), hand(p.R), p.Rb ?? -1, { tail: p.tail ?? 80 }) +
+    (p.front ? near : "") +
     (p.fx ?? "") +
     "</g>"
   );
@@ -140,15 +148,24 @@ const STAND = { l: [-15], r: [13] };
 const MARK_TOP = P(171, 50), MARK_END = P(166, 150);
 const chalkLine = (t, o = 1) => (t > 0 ? dash(line([MARK_TOP, mix(MARK_TOP, MARK_END, t)]), 6.5, o) : "");
 /** A pose leaning by lean degrees with the tip of his head (25, -106 on BODY) on the mark at t. */
+const tipAt = (tip, lean) => {
+  const r = (lean * Math.PI) / 180;
+  return { lean, x: f(tip.x - (25 * Math.cos(r) + 106 * Math.sin(r))), y: f(GROUND - 30 - (tip.y - (25 * Math.sin(r) - 106 * Math.cos(r)))) };
+};
 function headOn(lean, t) {
-  const r = (lean * Math.PI) / 180, tip = mix(MARK_TOP, MARK_END, t);
+  const tip = mix(MARK_TOP, MARK_END, t);
   return {
-    lean,
-    x: f(tip.x - (25 * Math.cos(r) + 106 * Math.sin(r))),
-    y: f(GROUND - 30 - (tip.y - (25 * Math.sin(r) - 106 * Math.cos(r)))),
+    ...tipAt(tip, lean),
     back: chalkLine(t),
     fx: puff(tip.x + 5, tip.y + 4, 3.5 + t * 2, 0.75) + dash(`M${f(tip.x + 7)} ${f(tip.y - 5)}l7 -5M${f(tip.x + 8)} ${f(tip.y + 11)}l6 6`, 2.4, 0.7),
   };
+}
+
+/** Flying head first. His tip stays put in the cell; the page moves him along the line he draws. */
+function glide(lean, kick, tail) {
+  const at = tipAt(P(171, 100), lean), high = at.y + 25;
+  return { ...at, air: true, l: [-42, high + 5 + kick], r: [-39, high - 5 - kick], lt: 55, rt: 62, L: [-14, -44], R: [-4, 25], tail, brow: 7, mouth: "shout", look: 6, gaze: 1,
+    fx: puff(177, 104, 5, 0.8) + dash("M178 92l8 -5M181 112l7 6", 2.6, 0.7), back: dash(`M${16 - kick} 78h-14M${10 + kick} 106h-10`, 3, 0.5) };
 }
 
 const ANIMATIONS = {
@@ -156,14 +173,14 @@ const ANIMATIONS = {
   idle: loop((i, t) => {
     const b = Math.sin(t);
     return { ...STAND, y: f(b * 1.6 - 1), sx: f(1 - b * 0.014), sy: f(1 + b * 0.022), lean: f(Math.sin(t) * 1.2),
-      L: [-37, f(-16 - b * 2)], R: [38, f(-16 - b * 2)], Lb: 1, Rb: -1, tail: f(95 + Math.cos(t) * 14), eyes: i === 5 ? "shut" : "open", brow: 2.5, gaze: i > 5 ? -2 : 0 };
+      L: [-38, f(3 - b * 2)], R: [39, f(3 - b * 2)], Lb: 1, Rb: -1, tail: f(95 + Math.cos(t) * 14), eyes: i === 5 ? "shut" : "open", brow: 2.5, gaze: i > 5 ? -2 : 0 };
   }),
   // Full run cycle: contact, down, pass, up for each leg. Faces right.
   run: loop((i, t) => {
     const swing = Math.cos(t);
     const lift = (phase) => Math.max(0, -Math.sin(phase)) * 20;
     const hop = [3, 0, 6, 11, 3, 0, 6, 11][i];
-    return { y: hop, lean: 11, sx: hop === 0 ? 1.05 : 0.98, sy: hop === 0 ? 0.94 : 1.03,
+    return { y: hop, front: true, lean: 11, sx: hop === 0 ? 1.05 : 0.98, sy: hop === 0 ? 0.94 : 1.03,
       l: [f(Math.cos(t + Math.PI) * 27), f(lift(t + Math.PI))], r: [f(swing * 27), f(lift(t))],
       lt: f(Math.cos(t + Math.PI) * -22 + (lift(t + Math.PI) ? 26 : 0)), rt: f(swing * -22 + (lift(t) ? 26 : 0)),
       L: [f(-14 + swing * 24), f(-10 - Math.max(0, swing) * 8)], R: [f(34 - swing * 26), f(-9 - Math.max(0, -swing) * 16)], Lb: -1, Rb: -1,
@@ -172,15 +189,26 @@ const ANIMATIONS = {
   }),
   // He is the chalk: leap, plant his own broken tip at the top of the wall, drag it down, shake it off.
   mark: [
-    { ...STAND, y: -3, lean: -3, L: [-37, -18], R: [38, -18], tail: 90, brow: 4, look: 3 },
+    { ...STAND, y: -3, lean: -3, L: [-38, 3], R: [39, 3], tail: 90, brow: 4, look: 3 },
     { l: [-20], r: [16], y: -11, lean: -9, sx: 1.09, sy: 0.89, L: [-44, -10], R: [30, -4], tail: 40, brow: 6, mouth: "grit", look: 4 },
-    { ...headOn(20, 0), l: [-22, 12], r: [2, 22], lt: 30, rt: 24, L: [-36, -34], R: [4, -14], tail: 150, brow: 7, mouth: "shout", look: 5 },
-    { ...headOn(38, 0.32), l: [-20, 3], r: [6, 6], lt: 16, rt: 8, L: [-26, -52], R: [8, 2], tail: 230, brow: 7, mouth: "grit", look: 5 },
-    { ...headOn(58, 0.68), l: [-20], r: [10], L: [-14, -60], R: [10, 12], tail: 250, brow: 7, mouth: "grit", look: 5 },
-    { ...headOn(72, 1), l: [-22], r: [14], L: [-8, -58], R: [16, 7], tail: 250, brow: 7, eyes: "shut", mouth: "grit", look: 4 },
+    { ...headOn(20, 0), l: [-22, 12], r: [2, 22], lt: 30, rt: 24, L: [-36, -34], R: [54, 10], tail: 150, brow: 7, mouth: "shout", look: 5 },
+    { ...headOn(38, 0.32), l: [-20, 3], r: [6, 6], lt: 16, rt: 8, L: [-26, -52], R: [54, 22], tail: 230, brow: 7, mouth: "grit", look: 5 },
+    { ...headOn(58, 0.68), l: [-20], r: [10], L: [-14, -60], R: [48, 27], tail: 250, brow: 7, mouth: "grit", look: 5 },
+    { ...headOn(72, 1), l: [-22], r: [14], L: [-8, -58], R: [54, 25], tail: 250, brow: 7, eyes: "shut", mouth: "grit", look: 4 },
     { x: 82, l: [-20], r: [18], y: -4, lean: 14, sx: 0.98, sy: 1.03, L: [-40, -36], R: [50, -10], tail: 130, brow: 0, eyes: "shut", mouth: "puff", look: 3,
       fx: chalkLine(1, 0.6) + puff(128, 58, 5, 0.7) + puff(148, 84, 3.5, 0.5) },
-    { ...STAND, x: 96, y: -1, lean: -2, L: [-37, -17], R: [38, -17], tail: 95, brow: 2, eyes: "happy", look: 2, fx: chalkLine(1, 0.25) + puff(140, 96, 3.5, 0.25) },
+    { ...STAND, x: 96, y: -1, lean: -2, L: [-38, 3], R: [39, 3], tail: 95, brow: 2, eyes: "happy", look: 2, fx: chalkLine(1, 0.25) + puff(140, 96, 3.5, 0.25) },
+  ],
+  // The fifth rep: coil, launch, glide across the other four marks, drop, land.
+  strike: [
+    { ...STAND, y: -4, lean: -5, L: [-42, -8], R: [43, -8], tail: 100, brow: 6, mouth: "grin", look: 6 },
+    { l: [-24], r: [16], y: -13, lean: 10, sx: 1.1, sy: 0.87, L: [-48, -30], R: [30, 6], tail: 60, brow: 7, mouth: "grit", look: 6, fx: puff(62, GROUND - 4, 6, 0.7) },
+    glide(70, 0, 200),
+    glide(76, 4, 170),
+    glide(79, -3, 195),
+    glide(74, 3, 165),
+    { l: [-8, 8], r: [24, 12], y: 10, lean: -7, sx: 0.96, sy: 1.05, L: [-44, -62], R: [44, -62], Rb: 1, tail: 285, brow: 0, mouth: "shout", look: 3, rt: -14 },
+    { l: [-14], r: [24], y: -11, lean: -8, sx: 1.1, sy: 0.89, L: [-46, -26], R: [46, -26], tail: 250, eyes: "happy", brow: 1, mouth: "grin", fx: puff(148, GROUND - 5, 7, 0.8) + puff(60, GROUND - 4, 5, 0.5) },
   ],
   // Bent over, hands on knees, catching his breath.
   rest: loop((i, t) => {
@@ -191,15 +219,15 @@ const ANIMATIONS = {
   }),
   // Crouch back, step in, punch, recoil.
   smash: [
-    { ...STAND, y: -4, lean: -4, L: [-34, -38], R: [36, -40], tail: 90, brow: 4, look: 3 },
-    { l: [-26], r: [14], y: -10, lean: -14, sx: 1.07, sy: 0.91, L: [34, -46], R: [6, -12], Lb: -1, Rb: -1, tail: 20, brow: 6, mouth: "grit", look: 4 },
-    { l: [-28], r: [12, 4], y: -11, lean: -18, sx: 1.08, sy: 0.9, L: [32, -50], R: [0, -10], Lb: -1, Rb: -1, tail: 0, brow: 7, mouth: "grit", look: 5 },
+    { ...STAND, y: -4, lean: -4, L: [-42, -12], R: [43, -12], tail: 90, brow: 4, look: 3 },
+    { l: [-26], r: [14], front: true, y: -10, lean: -14, sx: 1.07, sy: 0.91, L: [34, -46], R: [6, -12], Lb: -1, Rb: -1, tail: 20, brow: 6, mouth: "grit", look: 4 },
+    { l: [-28], r: [12, 4], front: true, y: -11, lean: -18, sx: 1.08, sy: 0.9, L: [32, -50], R: [0, -10], Lb: -1, Rb: -1, tail: 0, brow: 7, mouth: "grit", look: 5 },
     { x: 108, l: [-34], r: [26], y: 0, lean: 13, sx: 0.94, sy: 1.07, L: [-32, -36], R: [64, -46], tail: 185, brow: 7, mouth: "shout", look: 8, fx: dash("M88 96h-34M92 116h-44M84 136h-28", 4, 0.8) },
     { x: 114, l: [-38], r: [26], y: -6, lean: 19, sx: 1.02, sy: 0.98, L: [-34, -30], R: [68, -46], tail: 180, brow: 7, mouth: "shout", look: 9,
       fx: `<path d="M184 90l-4 12l12 -5l-7 11l12 5l-13 3l5 12l-11 -7l-3 13l-4 -13l-11 7l5 -12l-12 -4l12 -4l-7 -11l12 5l2 -13l5 11Z" fill="${C.tape}" stroke="${C.chalk}" stroke-width="2.4"/>` },
     { x: 112, l: [-36], r: [26], y: -5, lean: 14, sx: 1.03, sy: 0.97, L: [-34, -30], R: [62, -42], tail: 160, brow: 6, mouth: "shout", look: 8, fx: puff(180, 104, 9, 0.75) + dash("M186 84l8 -10M190 122l8 8", 4, 0.8) },
     { x: 105, l: [-24], r: [20], y: -3, lean: 5, L: [-36, -26], R: [48, -26], tail: 120, brow: 4, mouth: "grin", look: 5, fx: puff(182, 100, 11, 0.3) },
-    { ...STAND, y: 0, L: [-37, -17], R: [39, -18], tail: 95, brow: 3, look: 2 },
+    { ...STAND, y: 0, L: [-38, 3], R: [39, 3], tail: 95, brow: 3, look: 2 },
   ],
   // Crouch, jump with both fists up, land with a squash.
   cheer: [
@@ -232,10 +260,10 @@ const flag = process.argv.indexOf("--preview");
 if (flag > 0) {
   const dir = process.argv[flag + 1];
   const flat = await Promise.all(cells.map((c) => sharp(c).flatten({ background: C.ink }).png().toBuffer()));
-  // All six at once, three across.
+  // All of them at once, four across.
   const sheets = await Promise.all(Array.from({ length: FRAMES }, (_, i) =>
-    sharp({ create: { width: PX * 3, height: PX * 2, channels: 3, background: C.ink } })
-      .composite(rows.map((_, r) => ({ input: flat[r * FRAMES + i], left: (r % 3) * PX, top: Math.floor(r / 3) * PX }))).png().toBuffer()));
+    sharp({ create: { width: PX * 4, height: PX * 2, channels: 3, background: C.ink } })
+      .composite(rows.map((_, r) => ({ input: flat[r * FRAMES + i], left: (r % 4) * PX, top: Math.floor(r / 4) * PX }))).png().toBuffer()));
   await sharp(sheets, { join: { animated: true } }).gif({ delay: 80, loop: 0 }).toFile(path.join(dir, "tally-preview.gif"));
   await sharp(path.join(out, "sprites.webp")).flatten({ background: C.ink }).resize(1600).png().toFile(path.join(dir, "tally-sheet.png"));
 }
