@@ -1,12 +1,16 @@
 import Image from "next/image";
+import { useState } from "react";
 import { EXERCISE_IMAGES } from "@/data/exerciseImages";
 import { MUSCLE_LABEL } from "@/lib/constants";
+import { parsePlan, parseRest } from "@/lib/setCoach";
 import type { Exercise, MoveStatus, Vote } from "@/lib/types";
 import { FeedbackLink } from "./FeedbackLink";
 import { HowToDoIt } from "./HowToDoIt";
 import { Close, Play } from "./icons";
 import { MoveButtons } from "./MoveButtons";
 import { MuscleParts } from "./MuscleParts";
+import { SetCoach } from "./SetCoach";
+import { Tally } from "./Tally";
 import { buttonClasses } from "./ui/Button";
 import { DifficultyDots } from "./ui/DifficultyDots";
 import { VoteButtons } from "./VoteButtons";
@@ -33,6 +37,8 @@ interface ExerciseTileProps {
 export function ExerciseTile({ exercise, open, onToggle, vote, onVote, move, onMark, showNew, index }: ExerciseTileProps) {
   const { id, name, difficulty, primaryMuscle, secondaryMuscles, sets, reps, formCues, muscleParts, videoUrl } = exercise;
   const image = EXERCISE_IMAGES[id];
+  const plan = parsePlan(reps);
+  const [coaching, setCoaching] = useState(false);
 
   return (
     <article
@@ -110,6 +116,37 @@ export function ExerciseTile({ exercise, open, onToggle, vote, onVote, move, onM
                 <span className="font-display text-3xl font-extrabold text-volt">{reps}</span>
                 <span className="ml-auto text-[10px] tracking-wider text-muted uppercase">sets × reps</span>
               </div>
+
+              {plan && (
+                <button
+                  type="button"
+                  onClick={() => setCoaching(true)}
+                  className="mt-2.5 flex w-full items-center gap-3 rounded-2xl bg-chalk px-4 py-2 text-left text-slate transition active:scale-[0.98]"
+                >
+                  <span className="rounded-lg bg-slate p-1">
+                    <Tally mood="ready" className="h-12 w-auto" />
+                  </span>
+                  <span>
+                    <span className="block font-display text-xl leading-tight font-extrabold uppercase">Do it with Tally</span>
+                    <span className="text-sm">He counts your {plan.kind === "hold" ? "hold" : "reps"} and times your rest</span>
+                  </span>
+                </button>
+              )}
+              {plan && coaching && (
+                <SetCoach
+                  name={name}
+                  sets={sets}
+                  plan={plan}
+                  rest={parseRest(exercise.rest)}
+                  onClose={() => setCoaching(false)}
+                  finished={
+                    <div>
+                      <p className="mb-2 text-center text-sm text-chalk/65">Did you know this one before WhatNxt?</p>
+                      <MoveButtons exerciseName={name} status={move} onMark={onMark} />
+                    </div>
+                  }
+                />
+              )}
 
               <HowToDoIt exercise={exercise} />
 

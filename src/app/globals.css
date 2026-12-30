@@ -13,6 +13,10 @@
   --color-heat: #ff5a36;
   --color-easy: #3ddc97;
   --color-mid: #ffb020;
+  /* Tally and the set coach: chalk on a slate wall. */
+  --color-slate: #17191a;
+  --color-chalk: #f1eadb;
+  --color-tape: #e2552b;
 
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-display-face), ui-sans-serif, system-ui, sans-serif;
@@ -21,6 +25,13 @@
   --animate-pop: pop 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-grow: grow 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 
+  --animate-hop: hop 0.45s cubic-bezier(0.3, 0, 0.3, 1) both;
+
+  @keyframes hop {
+    0% { transform: scale(1.08, 0.92); }
+    45% { transform: translateY(-18px) scale(0.96, 1.05); }
+    100% { transform: none; }
+  }
   @keyframes rise {
     from { opacity: 0; transform: translateY(12px); }
     to { opacity: 1; transform: translateY(0); }

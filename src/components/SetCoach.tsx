@@ -1,0 +1,282 @@
+"use client";
+
+import { useEffect, useReducer, useRef, type ReactNode } from "react";
+import { STORAGE_KEYS } from "@/lib/constants";
+import { coachLine, coachReducer, initCoach, spokenCue, type CoachState, type SetPlan } from "@/lib/setCoach";
+import { useStoredState } from "@/lib/storage";
+import { Close } from "./icons";
+import { Tally, type TallyMood } from "./Tally";
+
+interface SetCoachProps {
+  name: string;
+  sets: number;
+  plan: SetPlan;
+  rest: number;
+  onClose: () => void;
+  /** Shown once every set is done. */
+  finished?: ReactNode;
+}
+
+const PACES: { value: number | null; label: string }[] = [
+  { value: 2, label: "2s" },
+  { value: 3, label: "3s" },
+  { value: 4, label: "4s" },
+  { value: null, label: "I'll tap" },
+];
+
+const MOOD: Record<CoachState["phase"], TallyMood> = { setup: "ready", ready: "ready", work: "work", rest: "rest", done: "win" };
+
+const main = "min-h-16 w-full shrink-0 rounded-md bg-tape font-display text-2xl font-extrabold tracking-wide text-slate uppercase transition active:scale-[0.98]";
+const side = "h-12 flex-1 rounded-md border border-chalk/25 text-sm font-semibold text-chalk transition hover:border-chalk/60 active:scale-[0.98] disabled:opacity-35";
+
+function say(text: string) {
+  if (!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel(); // a late count is worse than a clipped one
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en";
+  u.rate = 1.1;
+  window.speechSynthesis.speak(u);
+}
+
+/** Keeps the screen on while mounted, where the browser allows it. */
+function useWakeLock() {
+  useEffect(() => {
+    let lock: WakeLockSentinel | null = null;
+    let closed = false;
+    const acquire = async () => {
+      if (document.visibilityState !== "visible") return;
+      try {
+        const next = await navigator.wakeLock?.request("screen");
+        if (closed) void next?.release();
+        else lock = next ?? null;
+      } catch {
+        // Low battery or unsupported: the counter still works.
+      }
+    };
+    void acquire();
+    document.addEventListener("visibilitychange", acquire);
+    return () => {
+      closed = true;
+      document.removeEventListener("visibilitychange", acquire);
+      void lock?.release();
+    };
+  }, []);
+}
+
+/** Full-screen set: Tally counts at a pace (or on taps), marks each rep on the wall and times the rest. */
+export function SetCoach({ name, sets, plan, rest, onClose, finished }: SetCoachProps) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [state, send] = useReducer(
+    coachReducer,
+    { kind: plan.kind, target: plan.target, perSide: plan.perSide, sets, rest, pace: 3 },
+    initCoach,
+  );
+  const [voice, setVoice] = useStoredState<boolean>(STORAGE_KEYS.coachVoice, true);
+  const { config, phase, count, left, paused } = state;
+  const hold = config.kind === "hold";
+  useWakeLock();
+
+  useEffect(() => {
+    const el = dialog.current;
+    el?.showModal();
+    document.documentElement.style.overflow = "hidden";
+    return () => {
+      document.documentElement.style.overflow = "";
+      window.speechSynthesis?.cancel();
+      el?.close();
+    };
+  }, []);
+
+  const ticking = !paused && phase !== "setup" && phase !== "done";
+  useEffect(() => {
+    if (!ticking) return;
+    const id = window.setInterval(() => send({ type: "tick" }), 1000);
+    return () => window.clearInterval(id);
+  }, [ticking, phase, state.side]);
+
+  const prev = useRef(state);
+  useEffect(() => {
+    const cue = spokenCue(prev.current, state);
+    prev.current = state;
+    if (cue && voice) say(cue);
+  }, [state, voice]);
+
+  const line = coachLine(state);
+  const big = phase === "ready" || phase === "rest" ? left : hold ? config.target - count : count;
+  const unit =
+    phase === "ready" ? "Get set" : phase === "rest" ? "Rest" : hold ? "seconds left" : `of ${config.target}`;
+  const marks = phase === "setup" ? 0 : count;
+  const along = phase === "work" ? Math.min(count / config.target, 1) : 0.5;
+
+  return (
+    <dialog
+      ref={dialog}
+      aria-label={`Set coach: ${name}`}
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+      className="m-0 h-dvh max-h-none w-full max-w-none bg-slate text-chalk backdrop:bg-slate"
+    >
+      <div className="mx-auto flex h-full max-w-md flex-col overflow-y-auto px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h2 className="font-display text-2xl leading-none font-extrabold uppercase">{name}</h2>
+            <p className="mt-1 text-sm text-chalk/65">
+              {phase === "setup" || phase === "done" ? `${config.sets} sets` : `Set ${state.set} of ${config.sets}`}
+              {config.perSide && (phase === "ready" || phase === "work") && ` · side ${state.side} of 2`}
+            </p>
+          </div>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              aria-pressed={voice}
+              onClick={() => {
+                if (voice) window.speechSynthesis?.cancel();
+                setVoice(!voice);
+              }}
+              className="h-11 rounded-md border border-chalk/25 px-3 text-sm font-semibold"
+            >
+              Voice {voice ? "on" : "off"}
+            </button>
+            <button type="button" onClick={onClose} aria-label="Leave set" className="grid size-11 place-items-center rounded-md border border-chalk/25">
+              <Close width={18} height={18} />
+            </button>
+          </div>
+        </div>
+
+        <div className="flex flex-1 flex-col justify-end py-4 [@media(max-height:640px)]:py-2">
+          {phase === "setup" ? (
+            <Setup state={state} max={plan.max} onChange={(c) => send({ type: "configure", config: c })} />
+          ) : phase === "done" ? (
+            <p className="text-center font-display text-6xl leading-none font-extrabold uppercase">Wall&apos;s full</p>
+          ) : (
+            <div className="text-center">
+              <p className="font-display text-[9rem] [@media(max-height:640px)]:text-8xl leading-[0.85] font-extrabold tabular-nums">{big}</p>
+              <p className="mt-2 text-lg text-chalk/65">{paused ? "Paused" : unit}</p>
+              {!hold && <TallyMarks count={marks} />}
+            </div>
+          )}
+
+          <p className="mt-6 text-center text-lg font-semibold text-balance [@media(max-height:640px)]:mt-3" role="status">
+            {line}
+          </p>
+          <div className="relative mt-3 h-36 border-b-2 [@media(max-height:640px)]:h-24 border-chalk/40">
+            <div
+              className="absolute bottom-0 -translate-x-1/2 transition-[left] duration-500 ease-out"
+              style={{ left: `${14 + along * 72}%` }}
+            >
+              {/* Keyed so the hop replays on every rep. */}
+              <div key={phase === "work" ? `${state.set}-${state.side}-${count}` : phase} className={phase === "rest" || paused ? "" : "animate-hop"}>
+                <Tally mood={paused ? "rest" : MOOD[phase]} className="h-36 w-auto [@media(max-height:640px)]:h-24" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {phase === "setup" && (
+          <button type="button" className={main} onClick={() => send({ type: "start" })}>
+            Start set
+          </button>
+        )}
+        {phase === "work" && !hold && config.pace === null && (
+          <button type="button" className={`${main} py-7 [@media(max-height:640px)]:py-4`} disabled={paused} onClick={() => send({ type: "tap" })}>
+            Tap each rep
+          </button>
+        )}
+        {(phase === "work" || phase === "rest" || phase === "ready") && (
+          <div className="mt-3 flex shrink-0 gap-2">
+            <button type="button" className={side} onClick={() => send({ type: "togglePause" })}>
+              {paused ? "Resume" : "Pause"}
+            </button>
+            {phase === "work" && !hold && (
+              <button type="button" className={side} disabled={count === 0} onClick={() => send({ type: "undo" })}>
+                Undo rep
+              </button>
+            )}
+            <button type="button" className={side} onClick={() => send({ type: "skip" })}>
+              {phase === "work" ? "End set" : phase === "rest" ? "Skip rest" : "Go now"}
+            </button>
+          </div>
+        )}
+        {phase === "done" && (
+          <>
+            {finished}
+            <button type="button" className={`${main} mt-3`} onClick={onClose}>
+              Done
+            </button>
+          </>
+        )}
+      </div>
+    </dialog>
+  );
+}
+
+function Setup({
+  state: { config },
+  max,
+  onChange,
+}: {
+  state: CoachState;
+  max: number;
+  onChange: (config: Partial<CoachState["config"]>) => void;
+}) {
+  const hold = config.kind === "hold";
+  const step = hold ? 5 : 1;
+  const limit = Math.max(max, config.target) + step * 5;
+  const stepper = "grid size-14 place-items-center rounded-md border border-chalk/25 text-2xl font-semibold disabled:opacity-35";
+  return (
+    <div>
+      <div className="flex items-center justify-between">
+        <button type="button" aria-label="Fewer" className={stepper} disabled={config.target <= step} onClick={() => onChange({ target: config.target - step })}>
+          −
+        </button>
+        <p className="text-center" aria-live="polite">
+          <span className="block font-display text-7xl leading-none font-extrabold tabular-nums">{config.target}</span>
+          <span className="text-chalk/65">
+            {hold ? "seconds" : "reps"}
+            {config.perSide && " each side"}
+          </span>
+        </p>
+        <button type="button" aria-label="More" className={stepper} disabled={config.target >= limit} onClick={() => onChange({ target: config.target + step })}>
+          +
+        </button>
+      </div>
+      {!hold && (
+        <fieldset className="mt-6">
+          <legend className="mb-2 text-sm text-chalk/65">Time per rep. Tally sets the pace, you match it.</legend>
+          <div className="grid grid-cols-4 gap-2">
+            {PACES.map((p) => (
+              <button
+                key={p.label}
+                type="button"
+                aria-pressed={config.pace === p.value}
+                onClick={() => onChange({ pace: p.value })}
+                className={`h-12 rounded-md border text-sm font-semibold ${config.pace === p.value ? "border-chalk bg-chalk text-slate" : "border-chalk/25"}`}
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      )}
+    </div>
+  );
+}
+
+/** Chalk marks in fives, the last one struck across. */
+function TallyMarks({ count }: { count: number }) {
+  const groups = Array.from({ length: Math.ceil(count / 5) }, (_, g) => Math.min(5, count - g * 5));
+  return (
+    <div className="mt-5 flex min-h-12 flex-wrap justify-center gap-x-4 gap-y-2" aria-hidden="true">
+      {groups.map((n, g) => (
+        <svg key={g} viewBox="0 0 52 44" className="h-11 w-auto" stroke="currentColor" strokeWidth="4" strokeLinecap="round">
+          {[0, 1, 2, 3].slice(0, n).map((i) => (
+            <path key={i} d={`M${9 + i * 11} ${5 + (i % 2) * 2} L${7 + i * 11} ${39 - (i % 3)}`} />
+          ))}
+          {n === 5 && <path d="M2 33 L50 10" className="text-tape" stroke="currentColor" />}
+        </svg>
+      ))}
+    </div>
+  );
+}

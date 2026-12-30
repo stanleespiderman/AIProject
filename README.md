@@ -93,6 +93,10 @@ docs/exercise-image-design.md                # style guide for exercise illustra
 
 Results are a two-column grid of tiles (difficulty dots, name, muscle groups). Tapping a tile opens it in place at full width and moves it to the top: image (only if `public/exercises/<id>.*` exists), form cues, "Muscle parts worked" (tap to reveal), sets x reps, How to do it, Watch form and votes. The X or tapping the header closes it. See `public/exercises/README.md` for adding images.
 
+### Tally, the set coach
+
+"Do it with Tally" on an open tile starts a full-screen set. Tally (`src/components/Tally.tsx`, original artwork) counts at a chosen pace or on taps, says the count out loud, marks each rep on the wall and times the rest. He **does not detect reps**: the pace is a metronome. The logic is a pure reducer in `src/lib/setCoach.ts`. Distances, intervals and other uncountable formats don't get the button.
+
 ### How the flow works
 
 - Selections are passed between screens in the URL, e.g. `/results?eq=dumbbells,bodyweight&m=chest`. Results links can be shared and bookmarked, and they survive a refresh.
@@ -117,6 +121,7 @@ All keys are listed in `STORAGE_KEYS` in `src/lib/constants.ts`:
 | `whatnext:equipment` | Last equipment selection |
 | `whatnext:votes` | `{ [exerciseId]: 1 \| -1 }` |
 | `whatnext:moves` | `{ [exerciseId]: "known" \| "learned" }`; unmarked = new to the user |
+| `whatnext:coach-voice` | Whether Tally counts out loud |
 | `whatnext:disclaimer-ack` | Disclaimer dismissed |
 | `whatnext:shuffles` | Unused: Shuffle is free and unlimited |
 | `whatnext:pro` | Set only by `grantPro()` after a real payment |

@@ -55,6 +55,8 @@ export const STORAGE_KEYS = {
   equipment: "whatnext:equipment",
   votes: "whatnext:votes",
   moves: "whatnext:moves",
+  /** Whether Tally counts out loud. */
+  coachVoice: "whatnext:coach-voice",
   disclaimer: "whatnext:disclaimer-ack",
   shuffles: "whatnext:shuffles",
   pro: "whatnext:pro",
