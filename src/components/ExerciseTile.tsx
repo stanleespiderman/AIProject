@@ -123,8 +123,8 @@ export function ExerciseTile({ exercise, open, onToggle, vote, onVote, move, onM
                   onClick={() => setCoaching(true)}
                   className="mt-2.5 flex w-full items-center gap-3 rounded-2xl bg-chalk px-4 py-2 text-left text-slate transition active:scale-[0.98]"
                 >
-                  <span className="rounded-lg bg-slate p-1">
-                    <Tally mood="ready" className="h-12 w-auto" />
+                  <span className="rounded-lg bg-slate">
+                    <Tally play={["idle"]} className="size-16" />
                   </span>
                   <span>
                     <span className="block font-display text-xl leading-tight font-extrabold uppercase">Do it with Tally</span>

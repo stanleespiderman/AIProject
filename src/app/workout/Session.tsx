@@ -32,6 +32,7 @@ export function Session({ items, onChange }: { items: WorkoutItem[]; onChange: (
 
   const next = rows.find((r) => !isOver(r, r.ex.sets));
   const laid = rows.reduce((n, r) => n + bricks(r), 0);
+  const worked = rows.filter((r) => bricks(r) > 0).length;
   const total = rows.reduce((n, r) => n + r.ex.sets, 0);
   const open = rows.find((r) => r.id === openId);
   const plan = open && parsePlan(open.ex.reps);
@@ -56,7 +57,7 @@ export function Session({ items, onChange }: { items: WorkoutItem[]; onChange: (
         </h1>
         <p className="mt-2 text-chalk/65" role="status">
           {broken
-            ? `${laid} ${laid === 1 ? "set" : "sets"} across ${rows.filter((r) => bricks(r) > 0).length} exercises. Go home.`
+            ? `${laid} ${laid === 1 ? "set" : "sets"} across ${worked} ${worked === 1 ? "exercise" : "exercises"}. Go home.`
             : next
               ? `${laid} of ${total} bricks laid`
               : hits === 0
@@ -128,7 +129,7 @@ export function Session({ items, onChange }: { items: WorkoutItem[]; onChange: (
           </button>
         ) : (
           <>
-            <Tally key={hits} mood={broken ? "win" : "work"} className={`mx-auto mb-3 h-32 w-auto ${hits > 0 ? "animate-hop" : ""}`} />
+            <Tally key={hits} play={hits === 0 ? ["idle"] : broken ? ["smash", "cheer"] : ["smash", "idle"]} className="mx-auto size-44" />
             {broken ? (
               <Link href="/" className={primary} onClick={() => onChange(null)}>
                 Leave the gym
@@ -180,7 +181,7 @@ function Wall({ rows, hits, broken }: { rows: Row[]; hits: number; broken: boole
               const reps = r.log[i] ?? 0;
               // Fixed per brick, so the fall looks scattered but never changes between renders.
               const scatter = ((row * 7 + i * 13) % 11) - 5;
-              const fall = { "--dx": `${scatter * 14}px`, "--spin": `${scatter * 24}deg`, animationDelay: `${((row + i * 2) % 5) * 60}ms` } as CSSProperties;
+              const fall = { "--dx": `${scatter * 14}px`, "--spin": `${scatter * 24}deg`, animationDelay: `${280 + ((row + i * 2) % 5) * 60}ms` } as CSSProperties;
               return (
                 <span
                   key={i}
@@ -196,7 +197,7 @@ function Wall({ rows, hits, broken }: { rows: Row[]; hits: number; broken: boole
           </div>
         ))}
         {hits > 0 && !broken && (
-          <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full text-slate" fill="none" stroke="currentColor" strokeWidth="6">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full animate-crack text-slate" fill="none" stroke="currentColor" strokeWidth="6">
             <path vectorEffect="non-scaling-stroke" d="M48 45 L36 30 L40 14 L28 0 M48 45 L62 34 L60 18 L72 2 M48 45 L40 64 L46 80 L36 100" />
             {hits > 1 && <path vectorEffect="non-scaling-stroke" d="M36 30 L18 36 L0 26 M62 34 L80 42 L100 32 M48 45 L66 62 L62 82 L76 100 M40 64 L20 70 L6 92" />}
           </svg>

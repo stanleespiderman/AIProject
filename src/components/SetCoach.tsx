@@ -5,7 +5,7 @@ import { STORAGE_KEYS } from "@/lib/constants";
 import { coachLine, coachReducer, initCoach, spokenCue, type CoachState, type SetPlan } from "@/lib/setCoach";
 import { useStoredState } from "@/lib/storage";
 import { Close } from "./icons";
-import { Tally, type TallyMood } from "./Tally";
+import { Tally, type TallyAnimation } from "./Tally";
 
 interface SetCoachProps {
   name: string;
@@ -28,7 +28,24 @@ const PACES: { value: number; label: string }[] = [
   { value: 5, label: "5s" },
 ];
 
-const MOOD: Record<CoachState["phase"], TallyMood> = { setup: "ready", ready: "ready", work: "work", rest: "rest", done: "win" };
+/** What Tally does now, where he stands (0 to 1 along the floor) and whether he runs there leftwards. */
+function stage({ phase, paused, config, count }: CoachState): { play: TallyAnimation[]; at: number; left?: boolean } {
+  const along = config.target > 0 ? count / config.target : 0;
+  if (paused) return { play: ["rest"], at: phase === "work" ? along : 0.5 };
+  switch (phase) {
+    case "setup":
+      return { play: ["idle"], at: 0.5 };
+    case "ready": // back to the start of the wall
+      return { play: ["run", "idle"], at: 0, left: true };
+    case "work":
+      if (count === 0 || config.kind === "hold") return { play: ["idle"], at: along };
+      return { play: ["mark", "run", "idle"], at: along };
+    case "rest":
+      return { play: ["run", "rest"], at: 0.5, left: along > 0.5 };
+    case "done":
+      return { play: ["run", "cheer"], at: 0.5, left: along > 0.5 };
+  }
+}
 
 const main = "min-h-16 w-full shrink-0 rounded-md bg-tape font-display text-2xl font-extrabold tracking-wide text-slate uppercase transition active:scale-[0.98]";
 const side = "h-12 flex-1 rounded-md border border-chalk/25 text-sm font-semibold text-chalk transition hover:border-chalk/60 active:scale-[0.98] disabled:opacity-35";
@@ -109,7 +126,8 @@ export function SetCoach({ name, sets, plan, rest, log, onClose, doneLabel = "Do
   const big = phase === "ready" || phase === "rest" ? left : hold ? config.target - count : count;
   const unit =
     phase === "ready" ? "Get set" : phase === "rest" ? "Rest" : hold ? "seconds left" : `of ${config.target}`;
-  const along = phase === "work" ? Math.min(count / config.target, 1) : 0.5;
+  const { play, at, left: leftwards } = stage(state);
+  const marking = play[0] === "mark";
 
   return (
     <dialog
@@ -171,15 +189,18 @@ export function SetCoach({ name, sets, plan, rest, log, onClose, doneLabel = "Do
           <p className="mt-6 text-center text-lg font-semibold text-balance [@media(max-height:640px)]:mt-3" role="status">
             {line}
           </p>
-          <div className="relative mt-3 h-36 border-b-2 [@media(max-height:640px)]:h-24 border-chalk/40">
+          <div className="relative mt-8 h-36 [@media(max-height:640px)]:mt-3 border-b-2 [@media(max-height:640px)]:h-24 border-chalk/40">
             <div
-              className="absolute bottom-0 -translate-x-1/2 transition-[left] duration-500 ease-out"
-              style={{ left: `${14 + along * 72}%` }}
+              className="absolute -bottom-[11px] -translate-x-1/2 transition-[left] ease-linear [@media(max-height:640px)]:-bottom-2"
+              // He marks the wall first, then runs on to the next spot.
+              style={{ left: `${16 + at * 68}%`, transitionDuration: "560ms", transitionDelay: marking ? "560ms" : "0ms" }}
             >
-              {/* Keyed so the hop replays on every rep. */}
-              <div key={phase === "work" ? `${state.set}-${state.side}-${count}` : phase} className={phase === "rest" || paused ? "" : "animate-hop"}>
-                <Tally mood={paused ? "rest" : MOOD[phase]} className="h-36 w-auto [@media(max-height:640px)]:h-24" />
-              </div>
+              <Tally
+                key={paused ? "paused" : `${phase}-${state.set}-${state.side}-${phase === "work" && !hold ? count : ""}`}
+                play={play}
+                flipFirst={leftwards}
+                className="size-48 [@media(max-height:640px)]:size-32"
+              />
             </div>
           </div>
           {/* Hands are busy mid-set, so the whole wall is the stop button. */}

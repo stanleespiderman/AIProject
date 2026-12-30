@@ -25,15 +25,18 @@
   --animate-pop: pop 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-grow: grow 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 
-  --animate-hop: hop 0.45s cubic-bezier(0.3, 0, 0.3, 1) both;
-
   --animate-lay: lay 0.35s cubic-bezier(0.2, 0.9, 0.3, 1) both;
-  --animate-shake: shake 0.3s linear both;
+  --animate-shake: shake 0.3s 0.28s linear both; /* waits for the punch to land */
+  --animate-crack: crack 0.01s 0.28s linear both;
   --animate-tumble: tumble 0.9s cubic-bezier(0.4, 0, 0.9, 0.6) both;
 
   @keyframes lay {
     from { transform: translateY(-14px); opacity: 0; }
     to { transform: none; opacity: 1; }
+  }
+  @keyframes crack {
+    from { opacity: 0; }
+    to { opacity: 1; }
   }
   @keyframes shake {
     25% { transform: translate(-5px, 2px); }
@@ -42,11 +45,6 @@
   }
   @keyframes tumble {
     to { transform: translate(var(--dx), 70vh) rotate(var(--spin)); opacity: 0; }
-  }
-  @keyframes hop {
-    0% { transform: scale(1.08, 0.92); }
-    45% { transform: translateY(-18px) scale(0.96, 1.05); }
-    100% { transform: none; }
   }
   @keyframes rise {
     from { opacity: 0; transform: translateY(12px); }
@@ -61,6 +59,17 @@
     50% { transform: scale(1.25); }
     100% { transform: scale(1); }
   }
+}
+
+/* One row of Tally's sheet, 8 frames. A finished one-shot holds its last frame.
+   Outside @theme: Tailwind drops theme keyframes that no --animate-* token uses. */
+@keyframes tally {
+  from { background-position-x: 0%; }
+  to { background-position-x: 100%; }
+}
+@keyframes tally-loop {
+  from { background-position-x: 0%; }
+  to { background-position-x: 114.2857%; }
 }
 
 :root {

@@ -12,6 +12,7 @@
     "build:images": "node scripts/build-exercise-images.mjs",
     "check:data": "tsx scripts/check-exercise-data.ts",
     "prebuild": "npm run build:images && npm run check:data",
+    "build:tally": "node scripts/build-tally-sprites.mjs",
     "build:prompts": "node scripts/build-image-prompts.mjs sample"
   },
   "dependencies": {
