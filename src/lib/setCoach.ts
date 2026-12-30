@@ -112,7 +112,7 @@ export function coachReducer(s: CoachState, a: CoachAction): CoachState {
 }
 
 const LINES = {
-  setup: ["Pick your numbers. I brought plenty of chalk."],
+  setup: ["Pick your numbers. I am the chalk."],
   ready: ["Feet set. Eyes up.", "Shake it out. Here we go.", "This wall won't mark itself."],
   switchSides: ["Other side. Same effort."],
   early: ["Clean ones only.", "Nice and steady.", "That one counts."],

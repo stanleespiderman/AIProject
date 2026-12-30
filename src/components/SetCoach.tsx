@@ -193,7 +193,7 @@ export function SetCoach({ name, sets, plan, rest, log, onClose, doneLabel = "Do
             <div
               className="absolute -bottom-[11px] -translate-x-1/2 transition-[left] ease-linear [@media(max-height:640px)]:-bottom-2"
               // He marks the wall first, then runs on to the next spot.
-              style={{ left: `${16 + at * 68}%`, transitionDuration: "560ms", transitionDelay: marking ? "560ms" : "0ms" }}
+              style={{ left: `${16 + at * 68}%`, transitionDuration: "560ms", transitionDelay: marking ? "720ms" : "0ms" }}
             >
               <Tally
                 key={paused ? "paused" : `${phase}-${state.set}-${state.side}-${phase === "work" && !hold ? count : ""}`}

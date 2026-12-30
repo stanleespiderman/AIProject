@@ -6,7 +6,7 @@ import { useState, type CSSProperties } from "react";
 const SHEET = [
   { name: "idle", ms: 1100 },
   { name: "run", ms: 560 },
-  { name: "mark", ms: 560 },
+  { name: "mark", ms: 720 },
   { name: "rest", ms: 1300 },
   { name: "smash", ms: 640 },
   { name: "cheer", ms: 760 },

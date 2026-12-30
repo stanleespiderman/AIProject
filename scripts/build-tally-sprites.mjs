@@ -41,7 +41,7 @@ const mix = (a, b, t) => P(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t);
 const line = (pts) => "M" + pts.map((p) => `${f(p.x)} ${f(p.y)}`).join("L");
 const stroke = (d, color, w) => `<path d="${d}" stroke="${color}" stroke-width="${w}"/>`;
 
-function arm(shoulder, target, bend, { far = false, nub = null, tail = 0 }) {
+function arm(shoulder, target, bend, { far = false, tail = 0 }) {
   const hand = clampReach(shoulder, target, 47);
   const elbow = joint(shoulder, hand, 23, 25, bend);
   const skin = far ? C.shade : C.chalk;
@@ -56,11 +56,6 @@ function arm(shoulder, target, bend, { far = false, nub = null, tail = 0 }) {
   s += stroke(line([t1, t2]), far ? C.tapeDark : C.tape, 11);
   const w = mix(t1, t2, 0.5), nx = -(t2.y - t1.y) / 12, ny = (t2.x - t1.x) / 12;
   s += stroke(line([P(w.x + nx * 5, w.y + ny * 5), P(w.x - nx * 5, w.y - ny * 5)]), far ? C.tape : C.tapeDark, 1.6);
-  if (nub !== null) {
-    const n = (nub * Math.PI) / 180;
-    const from = P(hand.x - Math.cos(n) * 6, hand.y - Math.sin(n) * 6), to = P(hand.x + Math.cos(n) * 19, hand.y + Math.sin(n) * 19);
-    s += stroke(line([from, to]), C.ink, 11) + stroke(line([from, to]), C.chalk, 7);
-  }
   s += `<g transform="translate(${f(hand.x)} ${f(hand.y)}) rotate(${f(ang)})"><rect x="-7" y="-8" width="16" height="16" rx="6.5" fill="${skin}" stroke="${C.ink}" stroke-width="2.6"/><path d="M4 -3.2h4.4M4 1.4h4.4" stroke="${C.deep}" stroke-width="1.6"/></g>`;
   return s;
 }
@@ -131,7 +126,7 @@ function frame(p, seed) {
     leg(at(-12, -3), foot(p.l), { far: true, tilt: p.lt ?? 0, bend: p.lb ?? -1 }) +
     leg(at(12, -3), foot(p.r), { tilt: p.rt ?? 0, bend: p.rb ?? -1 }) +
     `<g transform="translate(${f(x)} ${f(hipY)}) rotate(${lean}) scale(${sx} ${sy})">${BODY}${face(p)}</g>` +
-    arm(at(25, -40), hand(p.R), p.Rb ?? -1, { nub: p.nub ?? null, tail: p.tail ?? 80 }) +
+    arm(at(25, -40), hand(p.R), p.Rb ?? -1, { tail: p.tail ?? 80 }) +
     (p.fx ?? "") +
     "</g>"
   );
@@ -140,6 +135,21 @@ function frame(p, seed) {
 const TAU = Math.PI * 2;
 const loop = (fn) => Array.from({ length: FRAMES }, (_, i) => fn(i, (i / FRAMES) * TAU));
 const STAND = { l: [-15], r: [13] };
+
+/** The tally mark, drawn down to t (0 to 1). */
+const MARK_TOP = P(171, 50), MARK_END = P(166, 150);
+const chalkLine = (t, o = 1) => (t > 0 ? dash(line([MARK_TOP, mix(MARK_TOP, MARK_END, t)]), 6.5, o) : "");
+/** A pose leaning by lean degrees with the tip of his head (25, -106 on BODY) on the mark at t. */
+function headOn(lean, t) {
+  const r = (lean * Math.PI) / 180, tip = mix(MARK_TOP, MARK_END, t);
+  return {
+    lean,
+    x: f(tip.x - (25 * Math.cos(r) + 106 * Math.sin(r))),
+    y: f(GROUND - 30 - (tip.y - (25 * Math.sin(r) - 106 * Math.cos(r)))),
+    back: chalkLine(t),
+    fx: puff(tip.x + 5, tip.y + 4, 3.5 + t * 2, 0.75) + dash(`M${f(tip.x + 7)} ${f(tip.y - 5)}l7 -5M${f(tip.x + 8)} ${f(tip.y + 11)}l6 6`, 2.4, 0.7),
+  };
+}
 
 const ANIMATIONS = {
   // Weight shifting, hands on hips, one blink.
@@ -160,16 +170,17 @@ const ANIMATIONS = {
       tail: f(180 + Math.sin(t * 2) * 14), look: 6, gaze: 1.5, brow: 4, mouth: "shout",
       back: (i % 4 === 1 ? puff(66, GROUND - 5, 6, 0.8) : i % 4 === 2 ? puff(52, GROUND - 9, 8, 0.45) : i % 4 === 3 ? puff(42, GROUND - 13, 9, 0.18) : "") + dash(`M${34 - (i % 3) * 5} 112h-16M${30 + (i % 2) * 6} 136h-20`, 2.6, 0.45) };
   }),
-  // Wind up, slash a tally mark, settle.
+  // He is the chalk: leap, plant his own broken tip at the top of the wall, drag it down, shake it off.
   mark: [
-    { ...STAND, y: -2, lean: -3, L: [-37, -18], R: [40, -44], nub: -70, tail: 90, brow: 3, look: 2 },
-    { ...STAND, y: -7, lean: -11, sx: 1.06, sy: 0.93, L: [-42, -24], R: [30, -84], nub: -110, tail: 60, brow: 5, mouth: "grit", look: 3 },
-    { ...STAND, y: -5, lean: -13, sx: 1.05, sy: 0.95, L: [-44, -28], R: [26, -86], nub: -118, tail: 70, brow: 6, mouth: "grit", look: 3 },
-    { l: [-20], r: [20], y: 5, lean: 9, sx: 0.95, sy: 1.07, L: [-46, -44], R: [68, -72], nub: -35, tail: 200, brow: 6, mouth: "shout", look: 6, fx: dash("M136 48Q168 62 172 92", 6, 0.9) },
-    { l: [-22], r: [22], y: -3, lean: 13, sx: 1.03, sy: 0.97, L: [-44, -52], R: [66, -24], nub: 48, tail: 235, brow: 6, mouth: "shout", look: 7, fx: dash("M172 50L166 150", 7, 1) + puff(170, 156, 4, 0.8) },
-    { l: [-20], r: [18], y: -5, lean: 8, sx: 1.04, sy: 0.96, L: [-42, -34], R: [58, -14], nub: 58, tail: 150, brow: 4, mouth: "grin", look: 5, fx: dash("M172 50L166 150", 6, 0.6) + puff(172, 160, 6, 0.4) },
-    { ...STAND, y: -1, lean: 2, L: [-38, -20], R: [44, -20], nub: 20, tail: 110, brow: 2, eyes: "happy", look: 3, fx: dash("M172 50L166 150", 5, 0.25) },
-    { ...STAND, y: 0, lean: 0, L: [-37, -17], R: [40, -24], nub: -20, tail: 95, brow: 2, look: 1 },
+    { ...STAND, y: -3, lean: -3, L: [-37, -18], R: [38, -18], tail: 90, brow: 4, look: 3 },
+    { l: [-20], r: [16], y: -11, lean: -9, sx: 1.09, sy: 0.89, L: [-44, -10], R: [30, -4], tail: 40, brow: 6, mouth: "grit", look: 4 },
+    { ...headOn(20, 0), l: [-22, 12], r: [2, 22], lt: 30, rt: 24, L: [-36, -34], R: [4, -14], tail: 150, brow: 7, mouth: "shout", look: 5 },
+    { ...headOn(38, 0.32), l: [-20, 3], r: [6, 6], lt: 16, rt: 8, L: [-26, -52], R: [8, 2], tail: 230, brow: 7, mouth: "grit", look: 5 },
+    { ...headOn(58, 0.68), l: [-20], r: [10], L: [-14, -60], R: [10, 12], tail: 250, brow: 7, mouth: "grit", look: 5 },
+    { ...headOn(72, 1), l: [-22], r: [14], L: [-8, -58], R: [16, 7], tail: 250, brow: 7, eyes: "shut", mouth: "grit", look: 4 },
+    { x: 82, l: [-20], r: [18], y: -4, lean: 14, sx: 0.98, sy: 1.03, L: [-40, -36], R: [50, -10], tail: 130, brow: 0, eyes: "shut", mouth: "puff", look: 3,
+      fx: chalkLine(1, 0.6) + puff(128, 58, 5, 0.7) + puff(148, 84, 3.5, 0.5) },
+    { ...STAND, x: 96, y: -1, lean: -2, L: [-37, -17], R: [38, -17], tail: 95, brow: 2, eyes: "happy", look: 2, fx: chalkLine(1, 0.25) + puff(140, 96, 3.5, 0.25) },
   ],
   // Bent over, hands on knees, catching his breath.
   rest: loop((i, t) => {
