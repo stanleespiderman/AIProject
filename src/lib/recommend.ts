@@ -1,6 +1,6 @@
 import { EXERCISE_IMAGES } from "@/data/exerciseImages";
 import { RESULTS_MAX, RESULTS_MIN } from "./constants";
-import type { Difficulty, EquipmentId, Exercise, MuscleGroup, VoteMap } from "./types";
+import type { Difficulty, EquipmentId, Exercise, MoveMap, MuscleGroup, VoteMap } from "./types";
 
 /** How much each vote changes an exercise's chance of being picked. */
 export const VOTE_WEIGHT = { liked: 3, neutral: 1, disliked: 0.25 } as const;
@@ -69,6 +69,8 @@ interface RecommendOptions {
   /** Only exercises of this difficulty. null/omitted = any. */
   level?: Difficulty | null;
   votes: VoteMap;
+  /** Exercises the user knew or learned. Unmarked ones are new to them and are drawn first. */
+  moves?: MoveMap;
   /** Ids to avoid (e.g. the set on screen) so a shuffle feels fresh. Soft: used only if the pool allows. */
   avoid?: string[];
   random?: () => number;
@@ -78,7 +80,8 @@ interface RecommendOptions {
  * Picks RESULTS_MIN..RESULTS_MAX exercises matching both filters.
  * Primary-muscle matches come first; if there aren't enough, exercises that
  * train the muscle secondarily top up the list. Within each of those, exercises
- * with an image come first (see PRIORITIZE_EXERCISES_WITH_IMAGES).
+ * that are new to the user come first, then ones with an image
+ * (see PRIORITIZE_EXERCISES_WITH_IMAGES).
  * Votes bias the weighted draw.
  * May return fewer than RESULTS_MIN when the equipment/muscle combo is thin.
  */
@@ -88,6 +91,7 @@ export function recommend({
   muscle,
   level = null,
   votes,
+  moves = {},
   avoid = [],
   random = Math.random,
 }: RecommendOptions): Exercise[] {
@@ -105,13 +109,16 @@ export function recommend({
 
   // Fill in tiers: fresh primary matches, then primary ones already on screen
   // (only if the pool is small), then exercises that hit the muscle secondarily.
-  // Each tier is split so prioritized exercises (with an image) are drawn first.
+  // Each tier is split so exercises new to the user are drawn first, and within
+  // those the prioritized ones (with an image). A thumbs-down loses the "new" boost.
   const onScreen = (ex: Exercise) => avoid.includes(ex.id);
   const first = (ex: Exercise) => isPrioritized(ex, votes);
-  const split = (pool: Exercise[], factor: number): [Exercise[], number][] => [
-    [pool.filter(first), factor],
-    [pool.filter((ex) => !first(ex)), factor],
-  ];
+  const isNew = (ex: Exercise) => !moves[ex.id] && votes[ex.id] !== -1;
+  const split = (pool: Exercise[], factor: number): [Exercise[], number][] =>
+    [pool.filter(isNew), pool.filter((ex) => !isNew(ex))].flatMap((part): [Exercise[], number][] => [
+      [part.filter(first), factor],
+      [part.filter((ex) => !first(ex)), factor],
+    ]);
   const tiers: [Exercise[], number][] = [
     ...split(primary.filter((ex) => !onScreen(ex)), 1),
     ...split(primary.filter(onScreen), 1),

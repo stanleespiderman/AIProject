@@ -1,10 +1,11 @@
 import Image from "next/image";
 import { EXERCISE_IMAGES } from "@/data/exerciseImages";
 import { MUSCLE_LABEL } from "@/lib/constants";
-import type { Exercise, Vote } from "@/lib/types";
+import type { Exercise, MoveStatus, Vote } from "@/lib/types";
 import { FeedbackLink } from "./FeedbackLink";
 import { HowToDoIt } from "./HowToDoIt";
 import { Close, Play } from "./icons";
+import { MoveButtons } from "./MoveButtons";
 import { MuscleParts } from "./MuscleParts";
 import { buttonClasses } from "./ui/Button";
 import { DifficultyDots } from "./ui/DifficultyDots";
@@ -16,6 +17,10 @@ interface ExerciseTileProps {
   onToggle: () => void;
   vote: Vote | undefined;
   onVote: (vote: Vote) => void;
+  move: MoveStatus | undefined;
+  onMark: (status: MoveStatus) => void;
+  /** Tag unmarked exercises as "New". Off until the user has marked something. */
+  showNew: boolean;
   /** Stagger for the entrance animation. */
   index: number;
 }
@@ -25,7 +30,7 @@ interface ExerciseTileProps {
  * Open it takes the full row and shows the image (when there is one), form cues,
  * the exact muscle parts, sets x reps, the how-to and the actions.
  */
-export function ExerciseTile({ exercise, open, onToggle, vote, onVote, index }: ExerciseTileProps) {
+export function ExerciseTile({ exercise, open, onToggle, vote, onVote, move, onMark, showNew, index }: ExerciseTileProps) {
   const { id, name, difficulty, primaryMuscle, secondaryMuscles, sets, reps, formCues, muscleParts, videoUrl } = exercise;
   const image = EXERCISE_IMAGES[id];
 
@@ -42,7 +47,10 @@ export function ExerciseTile({ exercise, open, onToggle, vote, onVote, index }: 
         onClick={onToggle}
         className={`flex w-full flex-col gap-2 p-3 text-left ${open ? "pr-14 pb-2.5" : "min-h-28 active:bg-panel-2"}`}
       >
-        <DifficultyDots level={difficulty} className={open ? "[&>i]:size-[7px]" : ""} />
+        <span className="flex min-h-4 items-center justify-between gap-2">
+          <DifficultyDots level={difficulty} className={open ? "[&>i]:size-[7px]" : ""} />
+          <MoveTag move={move} showNew={showNew} />
+        </span>
         <span className={`font-display leading-none font-extrabold text-balance uppercase [overflow-wrap:anywhere] ${open ? "text-3xl" : "text-xl"}`}>
           {name}
         </span>
@@ -105,6 +113,11 @@ export function ExerciseTile({ exercise, open, onToggle, vote, onVote, index }: 
 
               <HowToDoIt exercise={exercise} />
 
+              <div className="mt-4">
+                <p className="mb-2 text-sm text-muted">Did you know this one before WhatNxt?</p>
+                <MoveButtons exerciseName={name} status={move} onMark={onMark} />
+              </div>
+
               <div className="mt-4 flex items-center gap-2">
                 <a
                   href={videoUrl}
@@ -131,4 +144,10 @@ export function ExerciseTile({ exercise, open, onToggle, vote, onVote, index }: 
       )}
     </article>
   );
+}
+
+function MoveTag({ move, showNew }: { move: MoveStatus | undefined; showNew: boolean }) {
+  if (move) return <span className="text-[10.5px] font-semibold text-muted">{move === "known" ? "Knew it" : "Learned"}</span>;
+  if (!showNew) return null;
+  return <span className="rounded-full bg-volt px-2 text-[10.5px] leading-4 font-bold text-ink">New</span>;
 }

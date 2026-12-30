@@ -104,7 +104,9 @@ Results are a two-column grid of tiles (difficulty dots, name, muscle groups). T
   5. The draw is weighted random: 👍 = 3× as likely, 👎 = 0.25×, neutral = 1×. The weights are in `VOTE_WEIGHT`.
   6. With a level picked (`lv=beginner|intermediate|advanced`, absent = any), only exercises of that difficulty are drawn.
   7. A shuffle avoids the tiles currently on screen when the pool is big enough.
-- Votes are read once per roll, so tapping 👍/👎 never reshuffles the cards you're looking at.
+  8. Exercises **new to the user** (not marked "Knew it" or "Learned it", and not 👎'd) are drawn before ones they know, ahead of the image rule. A muscle's own exercises still come before secondary matches.
+- `/moves` is where people mark moves and see how many they knew and have learned, by muscle. The same buttons are on every open tile. Logic is in `src/lib/moves.ts`; signed-in users sync through the `exercise_moves` table (`supabase/migrations/20261230000000_exercise_moves.sql`, **run it before deploying**).
+- Votes and moves are read once per roll, so tapping them never reshuffles the cards you're looking at.
 
 ### localStorage keys
 
@@ -114,6 +116,7 @@ All keys are listed in `STORAGE_KEYS` in `src/lib/constants.ts`:
 | --- | --- |
 | `whatnext:equipment` | Last equipment selection |
 | `whatnext:votes` | `{ [exerciseId]: 1 \| -1 }` |
+| `whatnext:moves` | `{ [exerciseId]: "known" \| "learned" }`; unmarked = new to the user |
 | `whatnext:disclaimer-ack` | Disclaimer dismissed |
 | `whatnext:shuffles` | Unused: Shuffle is free and unlimited |
 | `whatnext:pro` | Set only by `grantPro()` after a real payment |

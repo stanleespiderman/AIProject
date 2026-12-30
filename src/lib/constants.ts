@@ -54,6 +54,7 @@ export const DISCLAIMER =
 export const STORAGE_KEYS = {
   equipment: "whatnext:equipment",
   votes: "whatnext:votes",
+  moves: "whatnext:moves",
   disclaimer: "whatnext:disclaimer-ack",
   shuffles: "whatnext:shuffles",
   pro: "whatnext:pro",

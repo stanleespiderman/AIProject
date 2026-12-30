@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "tsx --test tests/*.test.ts",
     "build:details": "node scripts/build-exercise-details.mjs",
     "build:images": "node scripts/build-exercise-images.mjs",
     "check:data": "tsx scripts/check-exercise-data.ts",
