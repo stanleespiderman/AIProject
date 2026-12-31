@@ -10,7 +10,8 @@ import { StepHeader } from "@/components/StepHeader";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { EXERCISES } from "@/data/exercises";
 import { DIFFICULTY_LABEL, EQUIPMENT, MUSCLE_LABEL, RESULTS_MIN } from "@/lib/constants";
-import { levelHref, parseEquipment, parseLevel, parseMuscle, resultsHref } from "@/lib/params";
+import { levelHref, movesHref, parseEquipment, parseLevel, parseMuscle, resultsHref } from "@/lib/params";
+import { countMoves, readMoves, useMoves } from "@/lib/moves";
 import { recommend } from "@/lib/recommend";
 import { useHydrated } from "@/lib/storage";
 import type { Difficulty, EquipmentId, MuscleGroup } from "@/lib/types";
@@ -54,11 +55,12 @@ function ResultsList({
   level: Difficulty | null;
 }) {
   const { votes, toggle } = useVotes();
+  const { moves, toggle: toggleMove } = useMoves();
 
   const roll = (avoid: string[] = []) =>
-    recommend({ all: EXERCISES, equipment, muscle, level, votes: readVotes(), avoid });
+    recommend({ all: EXERCISES, equipment, muscle, level, votes: readVotes(), moves: readMoves(), avoid });
 
-  // Votes are read once per roll, so voting never reshuffles the tiles on screen.
+  // Votes and known moves are read once per roll, so marking one never reshuffles the tiles on screen.
   const [list, setList] = useState(() => roll());
   const [round, setRound] = useState(0);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -79,6 +81,12 @@ function ResultsList({
 
   // The open tile always comes first; the rest keep their order below it.
   const ordered = [...list].sort((a, b) => Number(b.id === openId) - Number(a.id === openId));
+
+  // Until something is marked we can't tell what's new to them, so don't claim it.
+  const marked = countMoves(EXERCISES, moves);
+  const personalised = marked.known + marked.learned > 0;
+  const newCount = list.filter((ex) => !moves[ex.id]).length;
+  const markHref = movesHref(muscle, resultsHref(equipment, muscle, level));
 
   const kit = EQUIPMENT.filter((e) => equipment.includes(e.id)).map((e) => e.label).join(", ");
 
@@ -109,6 +117,22 @@ function ResultsList({
         </p>
       )}
 
+      <p className="mb-4 text-sm text-muted">
+        {personalised ? (
+          <>
+            <span className="font-semibold text-volt">
+              {newCount} of {list.length}
+            </span>{" "}
+            new to you.{" "}
+          </>
+        ) : (
+          "Know some of these already? "
+        )}
+        <Link href={markHref} className="inline-block py-1 font-semibold text-fg underline underline-offset-4 hover:text-volt">
+          {personalised ? "Your moves" : "Mark them and see new ones first"}
+        </Link>
+      </p>
+
       <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
         {ordered.map((ex, i) => (
           <ExerciseTile
@@ -119,6 +143,9 @@ function ResultsList({
             onToggle={() => toggleTile(ex.id)}
             vote={votes[ex.id]}
             onVote={(v) => toggle(ex.id, v)}
+            move={moves[ex.id]}
+            onMark={(s) => toggleMove(ex.id, s)}
+            showNew={personalised}
           />
         ))}
       </div>

@@ -1,6 +1,7 @@
 import { AccountLink } from "@/components/AccountLink";
 import { BottomBar } from "@/components/BottomBar";
 import { InstallBanner } from "@/components/InstallBanner";
+import { MovesLink } from "@/components/MovesLink";
 import { PhonePanel } from "@/components/PhonePanel";
 import { ArrowRight } from "@/components/icons";
 import { ButtonLink } from "@/components/ui/Button";
@@ -53,6 +54,7 @@ export default function Home() {
           ))}
         </ol>
 
+        <MovesLink className="mt-6" />
         <InstallBanner className="mt-6" />
         </div>
         <PhonePanel />
@@ -60,8 +62,11 @@ export default function Home() {
 
       <BottomBar>
         <ButtonLink href="/equipment">
-          Start
+          Quick set
           <ArrowRight />
+        </ButtonLink>
+        <ButtonLink href="/workout" variant="secondary" size="md" className="mt-2 w-full">
+          Plan a full workout
         </ButtonLink>
       </BottomBar>
     </>

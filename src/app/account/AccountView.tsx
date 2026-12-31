@@ -77,7 +77,7 @@ function SignedIn({ email, name }: { email: string; name?: string }) {
       <StepHeader backHref="/" step="Account" title={name ? `Hi, ${name}` : "You're in"} subtitle={email} />
       <ul className="space-y-2 text-sm text-muted">
         <li className="rounded-2xl border border-line bg-panel p-4">
-          Your equipment and your 👍/👎 votes ({voted} so far) are saved to your account and follow you to any device.
+          Your equipment, your moves and your 👍/👎 votes ({voted} so far) are saved to your account and follow you to any device.
         </li>
       </ul>
       <ButtonLink href="/equipment" className="mt-6">
@@ -95,7 +95,7 @@ function SignedIn({ email, name }: { email: string; name?: string }) {
         {!confirming ? (
           <>
             <p className="mt-2 text-sm text-muted">
-              Permanently removes your email, saved equipment and votes. This can&apos;t be undone.
+              Permanently removes your email, saved equipment, moves and votes. This can&apos;t be undone.
             </p>
             <button
               type="button"

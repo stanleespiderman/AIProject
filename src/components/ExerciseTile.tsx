@@ -1,11 +1,16 @@
 import Image from "next/image";
+import { useState } from "react";
 import { EXERCISE_IMAGES } from "@/data/exerciseImages";
 import { MUSCLE_LABEL } from "@/lib/constants";
-import type { Exercise, Vote } from "@/lib/types";
+import { parsePlan, parseRest } from "@/lib/setCoach";
+import type { Exercise, MoveStatus, Vote } from "@/lib/types";
 import { FeedbackLink } from "./FeedbackLink";
 import { HowToDoIt } from "./HowToDoIt";
 import { Close, Play } from "./icons";
+import { MoveButtons } from "./MoveButtons";
 import { MuscleParts } from "./MuscleParts";
+import { SetCoach } from "./SetCoach";
+import { Tally } from "./Tally";
 import { buttonClasses } from "./ui/Button";
 import { DifficultyDots } from "./ui/DifficultyDots";
 import { VoteButtons } from "./VoteButtons";
@@ -16,6 +21,10 @@ interface ExerciseTileProps {
   onToggle: () => void;
   vote: Vote | undefined;
   onVote: (vote: Vote) => void;
+  move: MoveStatus | undefined;
+  onMark: (status: MoveStatus) => void;
+  /** Tag unmarked exercises as "New". Off until the user has marked something. */
+  showNew: boolean;
   /** Stagger for the entrance animation. */
   index: number;
 }
@@ -25,9 +34,11 @@ interface ExerciseTileProps {
  * Open it takes the full row and shows the image (when there is one), form cues,
  * the exact muscle parts, sets x reps, the how-to and the actions.
  */
-export function ExerciseTile({ exercise, open, onToggle, vote, onVote, index }: ExerciseTileProps) {
+export function ExerciseTile({ exercise, open, onToggle, vote, onVote, move, onMark, showNew, index }: ExerciseTileProps) {
   const { id, name, difficulty, primaryMuscle, secondaryMuscles, sets, reps, formCues, muscleParts, videoUrl } = exercise;
   const image = EXERCISE_IMAGES[id];
+  const plan = parsePlan(reps);
+  const [coaching, setCoaching] = useState(false);
 
   return (
     <article
@@ -42,7 +53,10 @@ export function ExerciseTile({ exercise, open, onToggle, vote, onVote, index }: 
         onClick={onToggle}
         className={`flex w-full flex-col gap-2 p-3 text-left ${open ? "pr-14 pb-2.5" : "min-h-28 active:bg-panel-2"}`}
       >
-        <DifficultyDots level={difficulty} className={open ? "[&>i]:size-[7px]" : ""} />
+        <span className="flex min-h-4 items-center justify-between gap-2">
+          <DifficultyDots level={difficulty} className={open ? "[&>i]:size-[7px]" : ""} />
+          <MoveTag move={move} showNew={showNew} />
+        </span>
         <span className={`font-display leading-none font-extrabold text-balance uppercase [overflow-wrap:anywhere] ${open ? "text-3xl" : "text-xl"}`}>
           {name}
         </span>
@@ -103,7 +117,43 @@ export function ExerciseTile({ exercise, open, onToggle, vote, onVote, index }: 
                 <span className="ml-auto text-[10px] tracking-wider text-muted uppercase">sets × reps</span>
               </div>
 
+              {plan && (
+                <button
+                  type="button"
+                  onClick={() => setCoaching(true)}
+                  className="mt-2.5 flex w-full items-center gap-3 rounded-2xl bg-chalk px-4 py-2 text-left text-slate transition active:scale-[0.98]"
+                >
+                  <span className="rounded-lg bg-slate">
+                    <Tally play={["idle"]} className="size-16" />
+                  </span>
+                  <span>
+                    <span className="block font-display text-xl leading-tight font-extrabold uppercase">Do it with Tally</span>
+                    <span className="text-sm">He counts your {plan.kind === "hold" ? "hold" : "reps"} and times your rest</span>
+                  </span>
+                </button>
+              )}
+              {plan && coaching && (
+                <SetCoach
+                  name={name}
+                  sets={sets}
+                  plan={plan}
+                  rest={parseRest(exercise.rest)}
+                  onClose={() => setCoaching(false)}
+                  finished={
+                    <div>
+                      <p className="mb-2 text-center text-sm text-chalk/65">Did you know this one before WhatNxt?</p>
+                      <MoveButtons exerciseName={name} status={move} onMark={onMark} />
+                    </div>
+                  }
+                />
+              )}
+
               <HowToDoIt exercise={exercise} />
+
+              <div className="mt-4">
+                <p className="mb-2 text-sm text-muted">Did you know this one before WhatNxt?</p>
+                <MoveButtons exerciseName={name} status={move} onMark={onMark} />
+              </div>
 
               <div className="mt-4 flex items-center gap-2">
                 <a
@@ -131,4 +181,10 @@ export function ExerciseTile({ exercise, open, onToggle, vote, onVote, index }: 
       )}
     </article>
   );
+}
+
+function MoveTag({ move, showNew }: { move: MoveStatus | undefined; showNew: boolean }) {
+  if (move) return <span className="text-[10.5px] font-semibold text-muted">{move === "known" ? "Knew it" : "Learned"}</span>;
+  if (!showNew) return null;
+  return <span className="rounded-full bg-volt px-2 text-[10.5px] leading-4 font-bold text-ink">New</span>;
 }
