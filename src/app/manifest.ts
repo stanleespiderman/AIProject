@@ -3,9 +3,9 @@ import type { MetadataRoute } from "next";
 /** Lets phones install WhatNxt to the home screen and open it full screen, like an app. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "WhatNxt | Your next set in 10 seconds",
+    name: "WhatNxt | Pick your muscles, get your workout",
     short_name: "WhatNxt",
-    description: "Pick your equipment and a muscle group and get your next exercises with sets, reps and form cues.",
+    description: "Your own trainer: tap the muscles you want to work and get a full workout, with how to do each exercise and a coach who counts your reps and times your rest.",
     start_url: "/",
     scope: "/",
     display: "standalone",

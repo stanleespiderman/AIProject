@@ -48,6 +48,16 @@ export interface BuildOptions {
 /** "horizontal push (machine)" and "horizontal push" are the same kind of work. */
 const pattern = (ex: Exercise) => (ex.movementPattern ?? ex.id).replace(/\s*\(.*$/, "");
 
+/** Moves several joints under load: a press, row, squat or hinge rather than a curl or a raise. */
+export function isBigLift(ex: Exercise): boolean {
+  const p = pattern(ex);
+  return /push|press|pull|squat|lunge|hinge|step-up|hip extension/.test(p) && !p.includes("external rotation") && ex.secondaryMuscles.length > 0;
+}
+
+/** "Hammer Curl" and "Kettlebell Hammer Curl" are one exercise with different kit. */
+export const stem = (ex: Exercise) =>
+  ex.name.toLowerCase().replace(/\b(dumbbell|barbell|kettlebell|cable|band|banded|machine|smith|weighted|kneeling|standing)\b/g, "").replace(/\s+/g, " ").trim();
+
 /** Tally has to be able to count it, and advanced lifts only appear once the user says they know them. */
 function pool({ all, equipment, moves }: Pick<BuildOptions, "all" | "equipment" | "moves">, target: Target): Exercise[] {
   return all.filter(
@@ -97,6 +107,8 @@ export function buildWorkout(options: BuildOptions): WorkoutItem[] {
       const next = pickOne(
         narrow(
           rest,
+          (ex) => picked.length > 0 || isBigLift(ex),
+          (ex) => !picked.some((p) => stem(p) === stem(ex)),
           (ex) => !personal || Boolean(moves[ex.id]) !== wantNew,
           (ex) => !picked.some((p) => pattern(p) === pattern(ex)),
         ),
@@ -109,20 +121,26 @@ export function buildWorkout(options: BuildOptions): WorkoutItem[] {
     }
     // Big lifts while fresh, isolation work after.
     return picked
-      .sort((a, b) => b.secondaryMuscles.length - a.secondaryMuscles.length)
+      .sort((a, b) => Number(isBigLift(b)) - Number(isBigLift(a)) || b.secondaryMuscles.length - a.secondaryMuscles.length)
       .map((ex) => ({ id: ex.id, target, log: [], skipped: false }));
   });
 }
 
-/** Another exercise for the same target that isn't in the plan yet. null when there isn't one. */
+/** Another exercise for the same target that isn't in the plan yet, like for like where possible. null when there isn't one. */
 export function swapItem(
   options: Omit<BuildOptions, "targets" | "size">,
   items: WorkoutItem[],
   index: number,
 ): WorkoutItem | null {
   const { target } = items[index];
+  const planned = options.all.filter((ex) => items.some((it) => it.id === ex.id));
+  const old = planned.find((ex) => ex.id === items[index].id);
   const next = pickOne(
-    pool(options, target).filter((ex) => !items.some((it) => it.id === ex.id)),
+    narrow(
+      pool(options, target).filter((ex) => !planned.includes(ex)),
+      (ex) => !old || isBigLift(ex) === isBigLift(old),
+      (ex) => !planned.some((p) => p !== old && stem(p) === stem(ex)),
+    ),
     options.votes,
     options.random ?? Math.random,
   );

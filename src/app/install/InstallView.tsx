@@ -27,7 +27,7 @@ export function InstallView() {
           <p className="font-display text-2xl leading-none font-extrabold uppercase">
             What<span className="text-tape">Nxt</span>
           </p>
-          <p className="mt-1 text-sm text-muted">Your next set in 10 seconds</p>
+          <p className="mt-1 text-sm text-muted">Pick your muscles, get your workout</p>
         </div>
       </div>
 

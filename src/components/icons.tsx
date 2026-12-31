@@ -45,22 +45,9 @@ export const Check = (p: IconProps) => (
   </Icon>
 );
 
-export const Shuffle = (p: IconProps) => (
-  <Icon {...p}>
-    <path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />
-  </Icon>
-);
-
 export const Play = (p: IconProps) => (
   <Icon {...p}>
     <path d="M7 5v14l12-7z" fill="currentColor" stroke="none" />
-  </Icon>
-);
-
-export const Lock = (p: IconProps) => (
-  <Icon {...p}>
-    <rect x="5" y="11" width="14" height="10" rx="2" />
-    <path d="M8 11V8a4 4 0 118 0v3" />
   </Icon>
 );
 

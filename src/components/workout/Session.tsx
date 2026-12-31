@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useState, type CSSProperties } from "react";
+import { ExerciseGuide } from "@/components/ExerciseGuide";
 import { MoveButtons } from "@/components/MoveButtons";
 import { SetCoach } from "@/components/SetCoach";
 import { Tally } from "@/components/Tally";
@@ -30,6 +30,11 @@ export function Session({ items, onChange }: { items: WorkoutItem[]; onChange: (
   });
   const update = (id: string, change: Partial<WorkoutItem>) => onChange(items.map((it) => (it.id === id ? { ...it, ...change } : it)));
 
+  const leave = () => {
+    onChange(null);
+    window.scrollTo(0, 0);
+  };
+
   const next = rows.find((r) => !isOver(r, r.ex.sets));
   const laid = rows.reduce((n, r) => n + bricks(r), 0);
   const worked = rows.filter((r) => bricks(r) > 0).length;
@@ -42,9 +47,9 @@ export function Session({ items, onChange }: { items: WorkoutItem[]; onChange: (
     return (
       <div className="flex flex-1 flex-col justify-center gap-6 text-center">
         <p className="text-lg">No bricks today. That&apos;s fine. Come back when you&apos;re ready.</p>
-        <Link href="/" className={primary} onClick={() => onChange(null)}>
+        <button type="button" className={primary} onClick={leave}>
           Leave
-        </Link>
+        </button>
       </div>
     );
   }
@@ -69,8 +74,20 @@ export function Session({ items, onChange }: { items: WorkoutItem[]; onChange: (
       <Wall rows={rows} hits={hits} broken={broken} />
 
       {next && (
-        <ol className="mt-5 divide-y divide-chalk/15 border-y border-chalk/15">
-          {rows.map((r) => {
+        <section aria-label="How to do the next exercise" className="mt-6 border-b border-chalk/15">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm text-chalk/65">Up next</h2>
+            <button type="button" className={quiet} aria-label={`Skip ${next.ex.name}`} onClick={() => update(next.id, { skipped: true })}>
+              Skip
+            </button>
+          </div>
+          <ExerciseGuide key={next.id} exercise={next.ex} />
+        </section>
+      )}
+
+      {next && (
+        <ol className="divide-y divide-chalk/15 border-b border-chalk/15">
+          {rows.filter((r) => r.id !== next.id).map((r) => {
             const over = isOver(r, r.ex.sets);
             return (
               <li key={r.id} className={`flex min-h-14 items-center justify-between gap-3 py-2 ${over ? "text-chalk/50" : ""}`}>
@@ -82,11 +99,9 @@ export function Session({ items, onChange }: { items: WorkoutItem[]; onChange: (
                 </div>
                 {!over && (
                   <span className="flex shrink-0 gap-2">
-                    {r.id !== next.id && (
-                      <button type="button" className={quiet} aria-label={`Do ${r.ex.name} now`} onClick={() => setOpenId(r.id)}>
-                        Do now
-                      </button>
-                    )}
+                    <button type="button" className={quiet} aria-label={`Do ${r.ex.name} now`} onClick={() => setOpenId(r.id)}>
+                      Do now
+                    </button>
                     <button type="button" className={quiet} aria-label={`Skip ${r.ex.name}`} onClick={() => update(r.id, { skipped: true })}>
                       Skip
                     </button>
@@ -124,16 +139,16 @@ export function Session({ items, onChange }: { items: WorkoutItem[]; onChange: (
       <div className={bar}>
         {next ? (
           <button type="button" className={`${primary} flex-col py-2 leading-none`} onClick={() => setOpenId(next.id)}>
-            <span className="text-sm font-semibold tracking-normal normal-case">{next.log.length > 0 ? "Carry on" : "Up next"}</span>
+            <span className="text-sm font-semibold tracking-normal normal-case">{next.log.length > 0 ? "Carry on with" : "Start"}</span>
             <span className="mt-1">{next.ex.name}</span>
           </button>
         ) : (
           <>
             <Tally key={hits} play={hits === 0 ? ["idle"] : broken ? ["smash", "cheer"] : ["smash", "idle"]} className="mx-auto size-44" />
             {broken ? (
-              <Link href="/" className={primary} onClick={() => onChange(null)}>
+              <button type="button" className={primary} onClick={leave}>
                 Leave the gym
-              </Link>
+              </button>
             ) : (
               <button type="button" className={primary} onClick={() => setHits(hits + 1)}>
                 Hit the wall

@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { EXERCISES } from "../src/data/exercises";
 import { EQUIPMENT_IDS } from "../src/lib/constants";
 import type { MoveMap } from "../src/lib/types";
-import { bricks, buildWorkout, canTrain, isOver, MAX_NEW, swapItem, TARGETS, trains, type WorkoutItem } from "../src/lib/workout";
+import { bricks, buildWorkout, canTrain, isBigLift, isOver, MAX_NEW, stem, swapItem, TARGETS, trains, type WorkoutItem } from "../src/lib/workout";
 
 const byId = new Map(EXERCISES.map((ex) => [ex.id, ex]));
 const options = { all: EXERCISES, equipment: EQUIPMENT_IDS, moves: {} as MoveMap, votes: {} };
@@ -62,4 +62,16 @@ test("empty sets lay no brick", () => {
   const item: WorkoutItem = { id: "x", target: "chest", log: [8, 0, 6], skipped: false };
   assert.equal(bricks(item), 2);
   assert.ok(isOver(item, 3) && !isOver(item, 4));
+});
+
+test("each muscle opens with a big lift, never drops back to one, and has no near-duplicates", () => {
+  for (const t of TARGETS)
+    times(100, () => {
+      const plan = buildWorkout({ ...options, targets: [t.id], size: 4 }).map((it) => byId.get(it.id)!);
+      const big = plan.map(isBigLift);
+      // Arms and core are mostly or only isolation work.
+      if (!["biceps", "triceps", "core"].includes(t.id)) assert.ok(big[0], `${t.id}: ${plan[0].name}`);
+      assert.deepEqual(big, [...big].sort((a, b) => Number(b) - Number(a)));
+      assert.equal(new Set(plan.map(stem)).size, plan.length, plan.map((ex) => ex.name).join(", "));
+    });
 });
