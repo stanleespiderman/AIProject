@@ -50,7 +50,7 @@ export default function ResetPasswordPage() {
             : "Open this page from the link in your reset email. It may have expired."}
         </p>
         {status === "out" && (
-          <Link href="/account" className="mt-4 inline-block font-semibold text-volt underline underline-offset-4">
+          <Link href="/account" className="mt-4 inline-block font-semibold text-tape underline underline-offset-4">
             Request a new link
           </Link>
         )}
@@ -70,10 +70,10 @@ export default function ResetPasswordPage() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           aria-label="New password"
-          className="h-14 w-full rounded-2xl border border-line bg-panel px-4 text-base text-fg placeholder:text-muted/60 focus:border-volt focus:outline-none"
+          className="h-14 w-full rounded-md border border-line bg-panel px-4 text-base text-chalk placeholder:text-muted/60 focus:border-tape focus:outline-none"
         />
         {error && (
-          <p role="alert" className="rounded-2xl border border-heat/40 bg-heat/10 p-3 text-sm">
+          <p role="alert" className="rounded-md border border-heat/40 bg-heat/10 p-3 text-sm">
             {error}
           </p>
         )}

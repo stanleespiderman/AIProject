@@ -12,7 +12,7 @@ import type { VoteMap } from "@/lib/types";
 
 const MIN_PASSWORD = 8;
 const field =
-  "h-14 w-full rounded-2xl border border-line bg-panel px-4 text-base text-fg placeholder:text-muted/60 focus:border-volt focus:outline-none";
+  "h-14 w-full rounded-md border border-line bg-panel px-4 text-base text-chalk placeholder:text-muted/60 focus:border-tape focus:outline-none";
 
 export function AccountView() {
   const { status, user } = useAuth();
@@ -22,7 +22,7 @@ export function AccountView() {
     return (
       <>
         <StepHeader backHref="/" title="Accounts" />
-        <p className="rounded-2xl border border-mid/40 bg-mid/10 p-4 text-sm">
+        <p className="rounded-md border border-mid/40 bg-mid/10 p-4 text-sm">
           Accounts aren&apos;t set up on this deployment yet. Everything still works and is saved on this device.
         </p>
       </>
@@ -76,7 +76,7 @@ function SignedIn({ email, name }: { email: string; name?: string }) {
     <>
       <StepHeader backHref="/" step="Account" title={name ? `Hi, ${name}` : "You're in"} subtitle={email} />
       <ul className="space-y-2 text-sm text-muted">
-        <li className="rounded-2xl border border-line bg-panel p-4">
+        <li className="rounded-md border border-line bg-panel p-4">
           Your equipment, your moves and your 👍/👎 votes ({voted} so far) are saved to your account and follow you to any device.
         </li>
       </ul>
@@ -106,7 +106,7 @@ function SignedIn({ email, name }: { email: string; name?: string }) {
             </button>
           </>
         ) : (
-          <div className="mt-2 rounded-2xl border border-heat/40 bg-heat/10 p-4">
+          <div className="mt-2 rounded-md border border-heat/40 bg-heat/10 p-4">
             <p className="text-sm">
               Delete <span className="font-semibold">{email}</span> and all its data forever?
             </p>
@@ -120,7 +120,7 @@ function SignedIn({ email, name }: { email: string; name?: string }) {
                 type="button"
                 onClick={deleteAccount}
                 disabled={busy}
-                className="h-11 flex-1 rounded-2xl bg-heat font-display text-lg font-extrabold tracking-wide text-ink uppercase disabled:opacity-50"
+                className="h-11 flex-1 rounded-md bg-heat font-display text-lg font-extrabold tracking-wide text-slate uppercase disabled:opacity-50"
               >
                 {busy ? "Deleting…" : "Yes, delete"}
               </button>
@@ -131,7 +131,7 @@ function SignedIn({ email, name }: { email: string; name?: string }) {
                   setDeleteError(null);
                 }}
                 disabled={busy}
-                className="h-11 flex-1 rounded-2xl border border-line font-display text-lg font-extrabold tracking-wide uppercase disabled:opacity-50"
+                className="h-11 flex-1 rounded-md border border-line font-display text-lg font-extrabold tracking-wide uppercase disabled:opacity-50"
               >
                 Keep it
               </button>
@@ -253,12 +253,12 @@ function SignedOut() {
         )}
 
         {error && (
-          <p role="alert" className="rounded-2xl border border-heat/40 bg-heat/10 p-3 text-sm">
+          <p role="alert" className="rounded-md border border-heat/40 bg-heat/10 p-3 text-sm">
             {error}
           </p>
         )}
         {notice && (
-          <p role="status" className="rounded-2xl border border-volt/40 bg-volt/10 p-3 text-sm">
+          <p role="status" className="rounded-md border border-tape/40 bg-tape/10 p-3 text-sm">
             {notice}
           </p>
         )}
@@ -270,17 +270,17 @@ function SignedOut() {
 
       <div className="mt-5 flex flex-col items-start gap-1 text-sm">
         {mode !== "signin" && (
-          <button type="button" onClick={() => switchMode("signin")} className="h-11 text-muted underline-offset-4 hover:text-fg hover:underline">
+          <button type="button" onClick={() => switchMode("signin")} className="h-11 text-muted underline-offset-4 hover:text-chalk hover:underline">
             I already have an account
           </button>
         )}
         {mode !== "signup" && (
-          <button type="button" onClick={() => switchMode("signup")} className="h-11 text-muted underline-offset-4 hover:text-fg hover:underline">
+          <button type="button" onClick={() => switchMode("signup")} className="h-11 text-muted underline-offset-4 hover:text-chalk hover:underline">
             Create an account
           </button>
         )}
         {mode === "signin" && (
-          <button type="button" onClick={() => switchMode("forgot")} className="h-11 text-muted underline-offset-4 hover:text-fg hover:underline">
+          <button type="button" onClick={() => switchMode("forgot")} className="h-11 text-muted underline-offset-4 hover:text-chalk hover:underline">
             Forgot password?
           </button>
         )}

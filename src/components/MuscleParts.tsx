@@ -28,7 +28,7 @@ export function MuscleParts({ parts }: { parts: ExerciseDetails["muscleParts"] }
           aria-expanded={shown}
           tabIndex={shown ? -1 : 0}
           onClick={() => setShown(true)}
-          className={`col-start-1 row-start-1 inline-flex w-fit items-center gap-1.5 rounded-full border border-volt/45 bg-volt/10 py-1 pr-2.5 pl-3 text-[11px] font-semibold tracking-widest whitespace-nowrap text-volt uppercase ${
+          className={`col-start-1 row-start-1 inline-flex w-fit items-center gap-1.5 rounded border border-chalk/30 py-1.5 pr-2.5 pl-3 text-sm font-semibold whitespace-nowrap ${
             shown ? "pointer-events-none translate-x-7 opacity-0" : "opacity-100"
           }`}
           style={{
@@ -55,10 +55,10 @@ export function MuscleParts({ parts }: { parts: ExerciseDetails["muscleParts"] }
             transitionDelay: `${i * 70}ms`,
           };
           const tone = chip.main
-            ? "border-volt/40 bg-volt/10 text-volt"
+            ? "border-chalk bg-chalk text-slate"
             : "border-line text-muted";
           const motion = shown ? "opacity-100" : "-translate-x-8 opacity-0";
-          const base = `rounded-full border px-2.5 py-0.5 text-xs font-semibold ${tone} ${motion}`;
+          const base = `rounded border px-2.5 py-1 text-sm font-semibold ${tone} ${motion}`;
 
           if (i === 0 && hasMore) {
             return (

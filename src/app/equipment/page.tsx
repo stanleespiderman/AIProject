@@ -47,7 +47,7 @@ export default function EquipmentPage() {
       <button
         type="button"
         onClick={() => save(allSelected ? [] : EQUIPMENT_IDS)}
-        className="mt-4 h-12 self-start px-1 text-sm font-semibold text-muted underline-offset-4 hover:text-fg hover:underline"
+        className="mt-4 h-12 self-start px-1 text-sm font-semibold text-muted underline-offset-4 hover:text-chalk hover:underline"
       >
         {allSelected ? "Clear all" : "I have everything"}
       </button>

@@ -46,8 +46,8 @@ function prompt(e) {
     `EXERCISE DATA (use exactly this; do not substitute or improvise):`,
     `- Camera: ${im.camera}${im.facing && im.facing !== "as per camera" ? ` (${im.facing})` : ""}`,
     `- Equipment: ${im.equipmentToDraw}`,
-    `- Primary muscles (outlined lime, faint tint, dense fibre lines): ${list(im.primaryMusclesToHighlight)}`,
-    `- Secondary muscles (thinner dashed lime outlines): ${list(im.secondaryMusclesToHighlight)}. Highlight no other muscle.`,
+    `- Primary muscles (outlined orange, faint tint, dense fibre lines): ${list(im.primaryMusclesToHighlight)}`,
+    `- Secondary muscles (thinner dashed orange outlines): ${list(im.secondaryMusclesToHighlight)}. Highlight no other muscle.`,
     `- LEFT panel, ${im.leftPanel.label}: ${im.leftPanel.pose}`,
     `- RIGHT panel, ${im.rightPanel.label}: ${im.rightPanel.pose}`,
     `- Angle labels, LEFT panel: ${list(im.leftPanel.angles)}`,
@@ -103,8 +103,8 @@ ${SAMPLE.map(([id, f], i) => `| ${i + 1} | \`${id}\` | ${f} |`).join("\n")}
 - [ ] Style: anatomical line-art, light-gray contour on near-black, body interior not filled gray; no 3D shading, gradient or glow
 - [ ] Figure: exactly 2 arms, 2 legs, normal hands and feet; no clothes, hair or face
 - [ ] Natural pose: a real, slightly imperfect rep, not rigid geometry, and still safe
-- [ ] Muscles: the right muscles highlighted; primary = outlined lime with dense fibre lines; secondary = thinner dashed lime; nothing else highlighted
-- [ ] Equipment: right type, nothing extra, gripped correctly, mid-gray lines, not lime
+- [ ] Muscles: the right muscles highlighted; primary = outlined orange with dense fibre lines; secondary = thinner dashed orange; nothing else highlighted
+- [ ] Equipment: right type, nothing extra, gripped correctly, mid-gray lines, not orange
 - [ ] Angles: labels written with a tilde (\`~90°\`), arcs centred on the named joint, drawn angles within about 10 degrees of the number
 - [ ] Key range wedge: a faint wedge on the key joint only (if the prompt asks for one), with no range text
 - [ ] Text: no words anywhere except the angle numbers

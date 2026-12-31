@@ -18,12 +18,12 @@ export function DisclaimerModal() {
       aria-labelledby="disclaimer-title"
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-4 backdrop-blur-sm sm:items-center"
     >
-      <div className="w-full max-w-md animate-rise rounded-3xl border border-line bg-panel p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-        <p className="font-display text-sm font-semibold tracking-widest text-volt uppercase">Before you lift</p>
-        <h2 id="disclaimer-title" className="mt-1 font-display text-3xl font-extrabold uppercase italic">
+      <div className="w-full max-w-md animate-rise rounded-md border border-line bg-panel p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+        <p className="font-display text-sm font-semibold tracking-wide text-tape uppercase">Before you lift</p>
+        <h2 id="disclaimer-title" className="mt-1 font-display text-3xl font-extrabold uppercase">
           Train smart
         </h2>
-        <p className="mt-3 text-fg/90">{DISCLAIMER}</p>
+        <p className="mt-3 text-chalk/90">{DISCLAIMER}</p>
         <Button className="mt-6" onClick={() => setAcknowledged(true)} autoFocus>
           Got it
         </Button>

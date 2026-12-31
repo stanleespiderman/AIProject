@@ -35,7 +35,7 @@ export default function UnlockPage() {
           <>
             Unlock
             <br />
-            <span className="text-volt">NextSet</span>
+            <span className="text-tape">NextSet</span>
           </>
         }
         subtitle={
@@ -48,7 +48,7 @@ export default function UnlockPage() {
       <ul className="space-y-2">
         {perks.map((perk) => (
           <li key={perk} className="flex items-center gap-3">
-            <span className="grid size-6 place-items-center rounded-full bg-volt text-ink">
+            <span className="grid size-6 place-items-center rounded-full bg-tape text-slate">
               <Check width={14} height={14} strokeWidth={3} />
             </span>
             {perk}
@@ -66,8 +66,8 @@ export default function UnlockPage() {
               role="radio"
               aria-checked={active}
               onClick={() => setPlan(p.id)}
-              className={`flex items-center justify-between rounded-3xl border-2 p-5 text-left transition active:scale-[0.98] ${
-                active ? "border-volt bg-volt/10" : "border-line bg-panel"
+              className={`flex items-center justify-between rounded-md border-2 p-5 text-left transition active:scale-[0.98] ${
+                active ? "border-chalk bg-chalk/10" : "border-line bg-panel"
               }`}
             >
               <span>
@@ -84,7 +84,7 @@ export default function UnlockPage() {
       </div>
 
       {message && (
-        <p role="status" className="mt-4 rounded-2xl border border-line bg-panel-2 p-4 text-sm">
+        <p role="status" className="mt-4 rounded-md border border-line bg-panel-2 p-4 text-sm">
           {message}
         </p>
       )}

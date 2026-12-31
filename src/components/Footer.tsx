@@ -6,12 +6,12 @@ export function Footer() {
   return (
     <footer className="border-t border-line py-6 text-xs leading-relaxed text-muted">
       <p>
-        <strong className="font-semibold text-fg">Heads up:</strong> {DISCLAIMER}
+        <strong className="font-semibold text-chalk">Heads up:</strong> {DISCLAIMER}
       </p>
       {cloudEnabled && (
         <p className="mt-2">
           Something wrong or got an idea?{" "}
-          <FeedbackLink className="font-semibold text-fg underline underline-offset-4 hover:text-volt">Send feedback</FeedbackLink>
+          <FeedbackLink className="font-semibold text-chalk underline underline-offset-4 hover:text-tape">Send feedback</FeedbackLink>
         </p>
       )}
       <p className="mt-2 opacity-70">© {new Date().getFullYear()} WhatNxt</p>

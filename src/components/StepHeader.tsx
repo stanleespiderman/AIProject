@@ -16,17 +16,17 @@ export function StepHeader({ backHref, step, title, subtitle }: StepHeaderProps)
         <Link
           href={backHref}
           aria-label="Back"
-          className="-ml-2 grid size-12 place-items-center rounded-full text-muted transition hover:text-fg active:scale-90"
+          className="-ml-2 grid size-12 place-items-center rounded-full text-muted transition hover:text-chalk active:scale-90"
         >
           <ChevronLeft />
         </Link>
         {step && (
-          <span className="font-display text-sm font-semibold tracking-widest text-muted uppercase">
+          <span className="text-sm text-muted">
             {step}
           </span>
         )}
       </div>
-      <h1 className="mt-2 font-display text-5xl leading-[0.9] font-extrabold uppercase italic">{title}</h1>
+      <h1 className="mt-2 font-display text-5xl leading-[0.9] font-extrabold uppercase">{title}</h1>
       {subtitle && <p className="mt-3 text-muted">{subtitle}</p>}
     </header>
   );

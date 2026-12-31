@@ -15,7 +15,7 @@ export function AccountLink() {
       <Link
         href="/account"
         aria-label="Your account"
-        className="grid size-9 place-items-center rounded-full bg-volt font-display text-lg font-extrabold text-ink uppercase"
+        className="grid size-10 place-items-center rounded-md bg-chalk font-display text-lg font-extrabold text-slate uppercase"
       >
         {name.charAt(0)}
       </Link>
@@ -24,7 +24,7 @@ export function AccountLink() {
   return (
     <Link
       href="/account"
-      className={`rounded-full border border-line px-3 py-1 text-xs font-semibold text-fg transition hover:border-muted ${status === "loading" ? "opacity-0" : ""}`}
+      className={`-mr-2 inline-flex min-h-11 items-center px-2 text-sm font-semibold text-chalk underline-offset-4 hover:underline ${status === "loading" ? "opacity-0" : ""}`}
     >
       Sign in
     </Link>
