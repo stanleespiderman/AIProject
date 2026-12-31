@@ -12,7 +12,7 @@ type ClarityWindow = Window & { clarity?: ((...args: unknown[]) => void) & { q?:
 /**
  * Microsoft Clarity session recording on whatnxt.me, paused on private pages.
  * Checked on every in-app navigation, not just the first page load, so moving
- * from the results to the account page stops the recording.
+ * from the workout to the account page stops the recording.
  */
 export function Clarity() {
   const pathname = usePathname();

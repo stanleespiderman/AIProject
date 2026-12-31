@@ -27,25 +27,7 @@ export const DIFFICULTY_LABEL: Record<Difficulty, string> = {
   advanced: "Advanced",
 };
 
-/** The level step. "any" applies no difficulty filter. */
-export type LevelChoice = Difficulty | "any";
-export const LEVELS: { id: LevelChoice; label: string; blurb: string }[] = [
-  { id: "any", label: "Any level", blurb: "No filter. A mix of everything." },
-  { id: "beginner", label: "Beginner", blurb: "Simple moves, low risk." },
-  { id: "intermediate", label: "Intermediate", blurb: "Some lifting experience." },
-  { id: "advanced", label: "Advanced", blurb: "Technical or heavy moves." },
-];
-
-export const MUSCLE_LABEL = Object.fromEntries(
-  MUSCLES.map((m) => [m.id, m.label]),
-) as Record<MuscleGroup, string>;
-
 export const EQUIPMENT_IDS = EQUIPMENT.map((e) => e.id);
-export const MUSCLE_IDS = MUSCLES.map((m) => m.id);
-
-/** How many cards a results screen shows (inclusive range). */
-export const RESULTS_MIN = 5;
-export const RESULTS_MAX = 8;
 
 export const DISCLAIMER =
   "Not medical advice. Use a weight you can control and consult a trainer if unsure.";
@@ -60,8 +42,6 @@ export const STORAGE_KEYS = {
   /** Whether Tally counts out loud. */
   coachVoice: "whatnext:coach-voice",
   disclaimer: "whatnext:disclaimer-ack",
-  shuffles: "whatnext:shuffles",
-  pro: "whatnext:pro",
   installDismissed: "whatnext:install-dismissed",
   /** When the "best on a phone" banner was last closed on a desktop-sized screen. */
   desktopBanner: "whatnext:desktop-banner-dismissed",

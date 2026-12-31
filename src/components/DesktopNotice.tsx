@@ -21,12 +21,10 @@ function snoozed(dismissedAt: number | null): boolean {
 
 /** A slim strip across the top of desktop screens. Hidden below the `lg` breakpoint, so phones never see it. */
 export function DesktopBanner() {
-  const pathname = usePathname();
   const hydrated = useHydrated();
   const [dismissedAt, setDismissedAt] = useStoredState<number | null>(STORAGE_KEYS.desktopBanner, null);
 
-  // The home screen has its own QR code.
-  if (!hydrated || pathname === "/" || snoozed(dismissedAt)) return null;
+  if (!hydrated || snoozed(dismissedAt)) return null;
 
   return (
     <aside aria-label="Best on a phone" className="relative hidden border-b border-line bg-panel text-chalk lg:block">
@@ -64,8 +62,8 @@ export function DesktopToast() {
   const [disclaimerAck] = useStoredState<boolean>(STORAGE_KEYS.disclaimer, false);
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
-  // The home screen and /install already show a QR code of their own.
-  const skip = pathname === "/" || pathname.startsWith("/install");
+  // /install already shows a QR code of its own.
+  const skip = pathname.startsWith("/install");
   const qr = useQr(open && !skip, () => window.location.href, 240, [pathname]);
 
   useEffect(() => {

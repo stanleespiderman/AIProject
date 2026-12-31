@@ -8,10 +8,6 @@ const MEASUREMENT_ID = "G-8T3T8W6BGY";
 const CONSENT_KEY = "whatnxt-google-analytics-consent";
 const PUBLIC_PAGES: Record<string, string> = {
   "/": "Home",
-  "/equipment": "Equipment",
-  "/muscle": "Muscle",
-  "/level": "Level",
-  "/results": "Results",
   "/install": "Install",
 };
 

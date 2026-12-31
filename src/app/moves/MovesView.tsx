@@ -1,6 +1,5 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { BottomBar } from "@/components/BottomBar";
 import { ArrowRight } from "@/components/icons";
@@ -10,13 +9,10 @@ import { ButtonLink } from "@/components/ui/Button";
 import { DifficultyDots } from "@/components/ui/DifficultyDots";
 import { EXERCISES } from "@/data/exercises";
 import { countMoves, countMovesByMuscle, useMoves } from "@/lib/moves";
-import { parseMuscle, safeResultsPath } from "@/lib/params";
 import type { MuscleGroup } from "@/lib/types";
 
 export function MovesView() {
-  const params = useSearchParams();
-  const back = safeResultsPath(params.get("from"));
-  const [muscle, setMuscle] = useState<MuscleGroup>(parseMuscle(params.get("m")) ?? "chest");
+  const [muscle, setMuscle] = useState<MuscleGroup>("chest");
   const { moves, toggle } = useMoves();
 
   const { known, learned, total } = countMoves(EXERCISES, moves);
@@ -26,9 +22,9 @@ export function MovesView() {
   return (
     <>
       <StepHeader
-        backHref={back ?? "/"}
+        backHref="/"
         title="Your moves"
-        subtitle="Mark what you already knew and what you've learned. Everything else gets shown to you first."
+        subtitle="Mark what you already knew and what you've learned. Each workout then mixes in one or two you haven't done."
       />
 
       <dl className="grid grid-cols-3 gap-2" aria-live="polite">
@@ -47,7 +43,7 @@ export function MovesView() {
               type="button"
               aria-pressed={active}
               onClick={() => setMuscle(m.id)}
-              className={`rounded-md border bg-panel p-3 text-left transition active:scale-[0.97] ${active ? "border-tape" : "border-line hover:border-muted"}`}
+              className={`rounded-md border bg-panel p-3 text-left transition active:scale-[0.97] ${active ? "border-chalk" : "border-line hover:border-muted"}`}
             >
               <span className="flex items-baseline justify-between gap-2">
                 <span className="text-sm font-semibold">{m.label}</span>
@@ -77,8 +73,8 @@ export function MovesView() {
       </ul>
 
       <BottomBar>
-        <ButtonLink href={back ?? "/equipment"}>
-          Find new moves <ArrowRight />
+        <ButtonLink href="/">
+          Plan a workout <ArrowRight />
         </ButtonLink>
       </BottomBar>
     </>

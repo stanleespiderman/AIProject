@@ -22,9 +22,9 @@ const body = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "WhatNxt | Your next set in 10 seconds",
+  title: "WhatNxt | Pick your muscles, get your workout",
   description:
-    "Bored of the exercises you know? Pick your equipment and a muscle and get ones you haven't tried, with sets, reps and form cues.",
+    "Your own trainer: tap the muscles you want to work and get a full workout, with how to do each exercise and a coach who counts your reps and times your rest.",
   applicationName: "WhatNxt",
   icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
   // iOS home-screen launch: full screen with a black status bar (content starts below it).

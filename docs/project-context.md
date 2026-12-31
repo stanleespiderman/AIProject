@@ -2,6 +2,8 @@
 
 Purpose of this file: give a fresh Claude chat everything it needs to continue the WhatNxt project without re-asking. It summarises decisions, current state, and next steps as of the end of the Claude Code session. Treat the repo as the source of truth for code; treat this file as the source of truth for decisions and status.
 
+> **Out of date:** sections 1 to 3 describe the first version (equipment, muscle, results, shuffle and the payment stub). The app is now one self-trainer flow on `/`. See the README.
+
 ---
 
 ## 1. The product

@@ -80,8 +80,8 @@ function SignedIn({ email, name }: { email: string; name?: string }) {
           Your equipment, your moves and your 👍/👎 votes ({voted} so far) are saved to your account and follow you to any device.
         </li>
       </ul>
-      <ButtonLink href="/equipment" className="mt-6">
-        Pick a workout <ArrowRight />
+      <ButtonLink href="/" className="mt-6">
+        Plan a workout <ArrowRight />
       </ButtonLink>
       <Button variant="secondary" size="md" onClick={signOut} disabled={busy} className="mt-3 w-full">
         {busy ? "Signing out…" : "Sign out"}
