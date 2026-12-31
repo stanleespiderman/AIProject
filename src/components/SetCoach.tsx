@@ -380,10 +380,10 @@ function Correct({ state, onCorrect }: { state: CoachState; onCorrect: (by: numb
 }
 
 /** Chalk marks in fives, the last one struck across. */
-export function TallyMarks({ count }: { count: number }) {
+export function TallyMarks({ count, className = "mt-5 flex min-h-12 flex-wrap justify-center gap-x-4 gap-y-2" }: { count: number; className?: string }) {
   const groups = Array.from({ length: Math.ceil(count / 5) }, (_, g) => Math.min(5, count - g * 5));
   return (
-    <div className="mt-5 flex min-h-12 flex-wrap justify-center gap-x-4 gap-y-2" aria-hidden="true">
+    <div className={className} aria-hidden="true">
       {groups.map((n, g) => (
         <svg key={g} viewBox="0 0 52 44" className="h-11 w-auto" stroke="currentColor" strokeWidth="4" strokeLinecap="round">
           {[0, 1, 2, 3].slice(0, n).map((i) => (

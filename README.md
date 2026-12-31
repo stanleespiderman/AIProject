@@ -49,13 +49,13 @@ src/
 │  ├─ equipment/page.tsx       # 2. Equipment picker (multi-select, remembered)
 │  ├─ muscle/                  # 3. Muscle picker (single select, tap to go)
 │  ├─ level/                   # 4. Level picker (Any / Beginner / Intermediate / Advanced)
-│  ├─ results/                 # 5. Tile grid + free Shuffle + votes
+│  ├─ results/                 # 5. Exercise list + free Shuffle + votes
 │  ├─ feedback/                # Feedback form (wrong exercise info, bugs, ideas). See docs/deploy-accounts.md
 │  ├─ api/feedback/route.ts    # Stores feedback in Supabase (server only)
 │  └─ unlock/page.tsx          # Paywall stub. Not linked from anywhere right now
 ├─ components/
 │  ├─ ui/                      # Generic building blocks: Button, Chip, DifficultyDots
-│  ├─ ExerciseTile.tsx         # One exercise: small tile, expands in place
+│  ├─ ExerciseTile.tsx         # One exercise: a list row, expands in place
 │  ├─ FeedbackLink.tsx         # Link to /feedback that remembers the current page
 │  ├─ MuscleParts.tsx          # "Muscle parts worked" reveal animation
 │  ├─ VoteButtons.tsx          # Thumbs up / down
@@ -91,7 +91,7 @@ docs/exercise-image-design.md                # style guide for exercise illustra
 
 ### Results screen
 
-Results are a two-column grid of tiles (difficulty dots, name, muscle groups). Tapping a tile opens it in place at full width and moves it to the top: image (only if `public/exercises/<id>.*` exists), form cues, "Muscle parts worked" (tap to reveal), sets x reps, How to do it, Watch form and votes. The X or tapping the header closes it. See `public/exercises/README.md` for adding images.
+Results are a list: name, muscles, level, sets x reps. Tapping a row opens it in place: image (only if `public/exercises/<id>.*` exists), form cues, "Muscle parts worked" (tap to reveal), sets x reps, How to do it, Watch form and votes. Tapping the row again closes it. See `public/exercises/README.md` for adding images.
 
 ### Tally, the set coach
 

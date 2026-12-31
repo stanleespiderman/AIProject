@@ -6,8 +6,8 @@ Goal: one image per exercise, showing the **start** and **end** position side by
 
 ## What changed in v2
 
-- **Muscles in detail:** the working muscles are now drawn as anatomical shapes with visible fibre lines and two-tone shading. Primary muscles are strong lime, assisting muscles are a paler tint of the same colour.
-- **Lighter body:** the rest of the body is a flat, pale neutral-gray mannequin (no clothes, hair or face), so the muscles stand out. Equipment is mid-gray so lime is reserved for muscles.
+- **Muscles in detail:** the working muscles are now drawn as anatomical shapes with visible fibre lines and two-tone shading. Primary muscles are strong orange, assisting muscles are a paler tint of the same colour.
+- **Lighter body:** the rest of the body is a flat, pale neutral-gray mannequin (no clothes, hair or face), so the muscles stand out. Equipment is mid-gray so orange is reserved for muscles.
 - **Angles:** each panel gets dashed reference lines, an arc and a number (for example `90°`) at the joints or body lines that matter for that exercise.
 - **Camera:** the band pull-apart now uses a rear view so the back muscles face the viewer.
 
@@ -40,9 +40,9 @@ very subtle shading. The rest of the body stays plain and pale on purpose so the
 Near-black background (#09090c) with a faint floor line. No background gradients, no cast shadows, no 3D rendering,
 no photo-realism.
 
-Muscle detail: draw the PRIMARY working muscles as accurate anatomical muscle shapes in saturated lime-green (#d4ff3a),
-with clearly visible muscle-fibre striation lines that follow the real fibre direction, a darker lime (#8fb31a) in the shadowed
-parts and a brighter lime on the highlights, so both the shape and the fibre direction are easy to read.
+Muscle detail: draw the PRIMARY working muscles as accurate anatomical muscle shapes in saturated orange (#e2552b),
+with clearly visible muscle-fibre striation lines that follow the real fibre direction, a darker orange (#a93815) in the shadowed
+parts and a brighter orange on the highlights, so both the shape and the fibre direction are easy to read.
 Draw the SECONDARY (assisting) muscles in the same hue but paler and less saturated (about 40% strength), with fewer fibre lines.
 Everything else stays flat light gray.
 Primary muscles: {PRIMARY MUSCLES, with their proper anatomical names}.
@@ -73,7 +73,7 @@ or watermarks.
 - [ ] Back is straight, not rounded or over-arched, in both panels
 - [ ] Start and end are clearly different and match the descriptions
 - [ ] Same mannequin, same size and same camera in both panels
-- [ ] Primary muscles are lime with visible fibre lines; assisting muscles paler; the rest of the body flat light gray
+- [ ] Primary muscles are orange with visible fibre lines; assisting muscles paler; the rest of the body flat light gray
 - [ ] The muscles highlighted are the right ones for the exercise
 - [ ] Every angle label shows the right number and the drawn angle looks like that number
 - [ ] No other text, letters, numbers or watermarks
@@ -111,9 +111,9 @@ very subtle shading. The rest of the body stays plain and pale on purpose so the
 Near-black background (#09090c) with a faint floor line. No background gradients, no cast shadows, no 3D rendering,
 no photo-realism.
 
-Muscle detail: draw the PRIMARY working muscles as accurate anatomical muscle shapes in saturated lime-green (#d4ff3a),
-with clearly visible muscle-fibre striation lines that follow the real fibre direction, a darker lime (#8fb31a) in the shadowed
-parts and a brighter lime on the highlights, so both the shape and the fibre direction are easy to read.
+Muscle detail: draw the PRIMARY working muscles as accurate anatomical muscle shapes in saturated orange (#e2552b),
+with clearly visible muscle-fibre striation lines that follow the real fibre direction, a darker orange (#a93815) in the shadowed
+parts and a brighter orange on the highlights, so both the shape and the fibre direction are easy to read.
 Draw the SECONDARY (assisting) muscles in the same hue but paler and less saturated (about 40% strength), with fewer fibre lines.
 Everything else stays flat light gray.
 Primary muscles: pectoralis major (chest), with fibres fanning from the breastbone toward the upper arm.
@@ -149,9 +149,9 @@ very subtle shading. The rest of the body stays plain and pale on purpose so the
 Near-black background (#09090c) with a faint floor line. No background gradients, no cast shadows, no 3D rendering,
 no photo-realism.
 
-Muscle detail: draw the PRIMARY working muscles as accurate anatomical muscle shapes in saturated lime-green (#d4ff3a),
-with clearly visible muscle-fibre striation lines that follow the real fibre direction, a darker lime (#8fb31a) in the shadowed
-parts and a brighter lime on the highlights, so both the shape and the fibre direction are easy to read.
+Muscle detail: draw the PRIMARY working muscles as accurate anatomical muscle shapes in saturated orange (#e2552b),
+with clearly visible muscle-fibre striation lines that follow the real fibre direction, a darker orange (#a93815) in the shadowed
+parts and a brighter orange on the highlights, so both the shape and the fibre direction are easy to read.
 Draw the SECONDARY (assisting) muscles in the same hue but paler and less saturated (about 40% strength), with fewer fibre lines.
 Everything else stays flat light gray.
 Primary muscles: quadriceps (rectus femoris and vastus lateralis) and gluteus maximus.
@@ -187,9 +187,9 @@ very subtle shading. The rest of the body stays plain and pale on purpose so the
 Near-black background (#09090c) with a faint floor line. No background gradients, no cast shadows, no 3D rendering,
 no photo-realism.
 
-Muscle detail: draw the PRIMARY working muscles as accurate anatomical muscle shapes in saturated lime-green (#d4ff3a),
-with clearly visible muscle-fibre striation lines that follow the real fibre direction, a darker lime (#8fb31a) in the shadowed
-parts and a brighter lime on the highlights, so both the shape and the fibre direction are easy to read.
+Muscle detail: draw the PRIMARY working muscles as accurate anatomical muscle shapes in saturated orange (#e2552b),
+with clearly visible muscle-fibre striation lines that follow the real fibre direction, a darker orange (#a93815) in the shadowed
+parts and a brighter orange on the highlights, so both the shape and the fibre direction are easy to read.
 Draw the SECONDARY (assisting) muscles in the same hue but paler and less saturated (about 40% strength), with fewer fibre lines.
 Everything else stays flat light gray.
 Primary muscles: gluteus maximus and hamstrings (biceps femoris, semitendinosus).
@@ -225,9 +225,9 @@ very subtle shading. The rest of the body stays plain and pale on purpose so the
 Near-black background (#09090c) with a faint floor line. No background gradients, no cast shadows, no 3D rendering,
 no photo-realism.
 
-Muscle detail: draw the PRIMARY working muscles as accurate anatomical muscle shapes in saturated lime-green (#d4ff3a),
-with clearly visible muscle-fibre striation lines that follow the real fibre direction, a darker lime (#8fb31a) in the shadowed
-parts and a brighter lime on the highlights, so both the shape and the fibre direction are easy to read.
+Muscle detail: draw the PRIMARY working muscles as accurate anatomical muscle shapes in saturated orange (#e2552b),
+with clearly visible muscle-fibre striation lines that follow the real fibre direction, a darker orange (#a93815) in the shadowed
+parts and a brighter orange on the highlights, so both the shape and the fibre direction are easy to read.
 Draw the SECONDARY (assisting) muscles in the same hue but paler and less saturated (about 40% strength), with fewer fibre lines.
 Everything else stays flat light gray.
 Primary muscles: quadriceps (rectus femoris and vastus lateralis) and gluteus maximus.
@@ -263,9 +263,9 @@ very subtle shading. The rest of the body stays plain and pale on purpose so the
 Near-black background (#09090c) with a faint floor line. No background gradients, no cast shadows, no 3D rendering,
 no photo-realism.
 
-Muscle detail: draw the PRIMARY working muscles as accurate anatomical muscle shapes in saturated lime-green (#d4ff3a),
-with clearly visible muscle-fibre striation lines that follow the real fibre direction, a darker lime (#8fb31a) in the shadowed
-parts and a brighter lime on the highlights, so both the shape and the fibre direction are easy to read.
+Muscle detail: draw the PRIMARY working muscles as accurate anatomical muscle shapes in saturated orange (#e2552b),
+with clearly visible muscle-fibre striation lines that follow the real fibre direction, a darker orange (#a93815) in the shadowed
+parts and a brighter orange on the highlights, so both the shape and the fibre direction are easy to read.
 Draw the SECONDARY (assisting) muscles in the same hue but paler and less saturated (about 40% strength), with fewer fibre lines.
 Everything else stays flat light gray.
 Primary muscles: hamstrings (biceps femoris, semitendinosus, semimembranosus) and gluteus maximus.
@@ -301,9 +301,9 @@ very subtle shading. The rest of the body stays plain and pale on purpose so the
 Near-black background (#09090c) with a faint floor line. No background gradients, no cast shadows, no 3D rendering,
 no photo-realism.
 
-Muscle detail: draw the PRIMARY working muscles as accurate anatomical muscle shapes in saturated lime-green (#d4ff3a),
-with clearly visible muscle-fibre striation lines that follow the real fibre direction, a darker lime (#8fb31a) in the shadowed
-parts and a brighter lime on the highlights, so both the shape and the fibre direction are easy to read.
+Muscle detail: draw the PRIMARY working muscles as accurate anatomical muscle shapes in saturated orange (#e2552b),
+with clearly visible muscle-fibre striation lines that follow the real fibre direction, a darker orange (#a93815) in the shadowed
+parts and a brighter orange on the highlights, so both the shape and the fibre direction are easy to read.
 Draw the SECONDARY (assisting) muscles in the same hue but paler and less saturated (about 40% strength), with fewer fibre lines.
 Everything else stays flat light gray.
 Primary muscles: latissimus dorsi (the wide muscle of the back, fibres running up toward the armpit).
@@ -339,9 +339,9 @@ very subtle shading. The rest of the body stays plain and pale on purpose so the
 Near-black background (#09090c) with a faint floor line. No background gradients, no cast shadows, no 3D rendering,
 no photo-realism.
 
-Muscle detail: draw the PRIMARY working muscles as accurate anatomical muscle shapes in saturated lime-green (#d4ff3a),
-with clearly visible muscle-fibre striation lines that follow the real fibre direction, a darker lime (#8fb31a) in the shadowed
-parts and a brighter lime on the highlights, so both the shape and the fibre direction are easy to read.
+Muscle detail: draw the PRIMARY working muscles as accurate anatomical muscle shapes in saturated orange (#e2552b),
+with clearly visible muscle-fibre striation lines that follow the real fibre direction, a darker orange (#a93815) in the shadowed
+parts and a brighter orange on the highlights, so both the shape and the fibre direction are easy to read.
 Draw the SECONDARY (assisting) muscles in the same hue but paler and less saturated (about 40% strength), with fewer fibre lines.
 Everything else stays flat light gray.
 Primary muscles: rear deltoids and rhomboids / middle trapezius (the muscles between and across the shoulder blades).
@@ -377,9 +377,9 @@ very subtle shading. The rest of the body stays plain and pale on purpose so the
 Near-black background (#09090c) with a faint floor line. No background gradients, no cast shadows, no 3D rendering,
 no photo-realism.
 
-Muscle detail: draw the PRIMARY working muscles as accurate anatomical muscle shapes in saturated lime-green (#d4ff3a),
-with clearly visible muscle-fibre striation lines that follow the real fibre direction, a darker lime (#8fb31a) in the shadowed
-parts and a brighter lime on the highlights, so both the shape and the fibre direction are easy to read.
+Muscle detail: draw the PRIMARY working muscles as accurate anatomical muscle shapes in saturated orange (#e2552b),
+with clearly visible muscle-fibre striation lines that follow the real fibre direction, a darker orange (#a93815) in the shadowed
+parts and a brighter orange on the highlights, so both the shape and the fibre direction are easy to read.
 Draw the SECONDARY (assisting) muscles in the same hue but paler and less saturated (about 40% strength), with fewer fibre lines.
 Everything else stays flat light gray.
 Primary muscles: gluteus maximus.
@@ -415,9 +415,9 @@ very subtle shading. The rest of the body stays plain and pale on purpose so the
 Near-black background (#09090c) with a faint floor line. No background gradients, no cast shadows, no 3D rendering,
 no photo-realism.
 
-Muscle detail: draw the PRIMARY working muscles as accurate anatomical muscle shapes in saturated lime-green (#d4ff3a),
-with clearly visible muscle-fibre striation lines that follow the real fibre direction, a darker lime (#8fb31a) in the shadowed
-parts and a brighter lime on the highlights, so both the shape and the fibre direction are easy to read.
+Muscle detail: draw the PRIMARY working muscles as accurate anatomical muscle shapes in saturated orange (#e2552b),
+with clearly visible muscle-fibre striation lines that follow the real fibre direction, a darker orange (#a93815) in the shadowed
+parts and a brighter orange on the highlights, so both the shape and the fibre direction are easy to read.
 Draw the SECONDARY (assisting) muscles in the same hue but paler and less saturated (about 40% strength), with fewer fibre lines.
 Everything else stays flat light gray.
 Primary muscles: deltoids (anterior and lateral heads, with fibres visible).
@@ -453,9 +453,9 @@ very subtle shading. The rest of the body stays plain and pale on purpose so the
 Near-black background (#09090c) with a faint floor line. No background gradients, no cast shadows, no 3D rendering,
 no photo-realism.
 
-Muscle detail: draw the PRIMARY working muscles as accurate anatomical muscle shapes in saturated lime-green (#d4ff3a),
-with clearly visible muscle-fibre striation lines that follow the real fibre direction, a darker lime (#8fb31a) in the shadowed
-parts and a brighter lime on the highlights, so both the shape and the fibre direction are easy to read.
+Muscle detail: draw the PRIMARY working muscles as accurate anatomical muscle shapes in saturated orange (#e2552b),
+with clearly visible muscle-fibre striation lines that follow the real fibre direction, a darker orange (#a93815) in the shadowed
+parts and a brighter orange on the highlights, so both the shape and the fibre direction are easy to read.
 Draw the SECONDARY (assisting) muscles in the same hue but paler and less saturated (about 40% strength), with fewer fibre lines.
 Everything else stays flat light gray.
 Primary muscles: triceps brachii (long head, lateral head and medial head, with fibres visible).

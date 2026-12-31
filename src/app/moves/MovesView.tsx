@@ -47,7 +47,7 @@ export function MovesView() {
               type="button"
               aria-pressed={active}
               onClick={() => setMuscle(m.id)}
-              className={`rounded-2xl border bg-panel p-3 text-left transition active:scale-[0.97] ${active ? "border-volt" : "border-line hover:border-muted"}`}
+              className={`rounded-md border bg-panel p-3 text-left transition active:scale-[0.97] ${active ? "border-tape" : "border-line hover:border-muted"}`}
             >
               <span className="flex items-baseline justify-between gap-2">
                 <span className="text-sm font-semibold">{m.label}</span>
@@ -57,7 +57,7 @@ export function MovesView() {
               </span>
               <span className="mt-2 flex h-1.5 overflow-hidden rounded-full bg-line" aria-hidden="true">
                 <span className="bg-muted" style={{ width: `${(m.counts.known / m.counts.total) * 100}%` }} />
-                <span className="bg-volt" style={{ width: `${(m.counts.learned / m.counts.total) * 100}%` }} />
+                <span className="bg-tape" style={{ width: `${(m.counts.learned / m.counts.total) * 100}%` }} />
               </span>
             </button>
           );
@@ -66,7 +66,7 @@ export function MovesView() {
 
       <ul className="mt-6 space-y-2">
         {list.map((ex) => (
-          <li key={ex.id} className="rounded-2xl border border-line bg-panel p-3 sm:flex sm:items-center sm:justify-between sm:gap-4">
+          <li key={ex.id} className="rounded-md border border-line bg-panel p-3 sm:flex sm:items-center sm:justify-between sm:gap-4">
             <div className="mb-3 sm:mb-0">
               <DifficultyDots level={ex.difficulty} />
               <p className="mt-1.5 leading-snug font-semibold">{ex.name}</p>
@@ -87,9 +87,9 @@ export function MovesView() {
 
 function Stat({ label, value, highlight = false }: { label: string; value: number; highlight?: boolean }) {
   return (
-    <div className={`flex flex-col-reverse rounded-2xl border p-3 ${highlight ? "border-volt/40 bg-volt/10" : "border-line bg-panel"}`}>
+    <div className={`flex flex-col-reverse rounded-md border p-3 ${highlight ? "border-tape/40 bg-tape/10" : "border-line bg-panel"}`}>
       <dt className="text-xs text-muted">{label}</dt>
-      <dd className={`font-display text-4xl leading-none font-extrabold ${highlight ? "text-volt" : ""}`}>{value}</dd>
+      <dd className={`font-display text-4xl leading-none font-extrabold ${highlight ? "text-tape" : ""}`}>{value}</dd>
     </div>
   );
 }

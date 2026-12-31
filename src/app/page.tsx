@@ -1,74 +1,52 @@
 import { AccountLink } from "@/components/AccountLink";
 import { BottomBar } from "@/components/BottomBar";
 import { InstallBanner } from "@/components/InstallBanner";
-import { MovesLink } from "@/components/MovesLink";
+import { LearnedWall } from "@/components/LearnedWall";
 import { PhonePanel } from "@/components/PhonePanel";
 import { ArrowRight } from "@/components/icons";
 import { ButtonLink } from "@/components/ui/Button";
 import { EXERCISES } from "@/data/exercises";
 
-const steps = [
-  { n: "01", label: "Pick your kit" },
-  { n: "02", label: "Pick a muscle" },
-  { n: "03", label: "Pick a level" },
-  { n: "04", label: "Lift" },
-];
+const actions = (
+  <>
+    <ButtonLink href="/equipment">
+      Find a new move
+      <ArrowRight />
+    </ButtonLink>
+    <ButtonLink href="/workout" variant="secondary" size="md" className="mt-2 w-full">
+      Plan a full workout
+    </ButtonLink>
+  </>
+);
 
 export default function Home() {
   return (
     <>
-      <div className="flex items-center justify-between pt-6">
-        <span className="font-display text-xl font-extrabold tracking-wide uppercase italic">
-          What<span className="text-volt">Nxt</span>
+      <div className="flex min-h-11 items-center justify-between pt-4">
+        <span className="font-display text-2xl font-extrabold tracking-wide uppercase">
+          What<span className="text-tape">Nxt</span>
         </span>
-        <span className="flex items-center gap-2">
-          <span className="rounded-full border border-line px-3 py-1 text-xs text-muted">
-            {EXERCISES.length}+ moves
-          </span>
-          <AccountLink />
-        </span>
+        <AccountLink />
       </div>
 
-      <section className="flex flex-1 flex-col justify-center py-10 lg:grid lg:grid-cols-[1.4fr_1fr] lg:items-center lg:gap-16">
+      <section className="flex flex-1 flex-col pt-8 pb-6 lg:grid lg:grid-cols-[1.25fr_1fr] lg:content-center lg:items-end lg:gap-x-16 lg:gap-y-14 lg:py-12">
         <div>
-        <p className="inline-block w-fit -skew-x-12 bg-volt px-2 font-display text-sm font-extrabold tracking-widest text-ink uppercase">
-          No signup. No plan needed.
-        </p>
-        <h1 className="mt-5 font-display text-[4.25rem] leading-[0.85] lg:text-[7rem] font-extrabold uppercase italic">
-          Bored
-          <br />
-          mid-
-          <br />
-          workout?
-        </h1>
-        <p className="mt-6 text-xl leading-snug text-fg/90">
-          Get your next set in <span className="font-semibold text-volt">10 seconds.</span>
-        </p>
-
-        <ol className="mt-10 grid grid-cols-4 gap-2">
-          {steps.map((s) => (
-            <li key={s.n} className="rounded-2xl border border-line bg-panel p-2.5">
-              <span className="font-display text-2xl font-extrabold text-volt italic">{s.n}</span>
-              <p className="mt-1 text-sm leading-tight text-muted">{s.label}</p>
-            </li>
-          ))}
-        </ol>
-
-        <MovesLink className="mt-6" />
-        <InstallBanner className="mt-6" />
+          <h1 className="font-display text-[clamp(2.9rem,15.6vw,4.4rem)] leading-[0.9] font-extrabold uppercase lg:text-[5.5rem]">
+            Bored <span className="block whitespace-nowrap">mid-workout?</span>
+          </h1>
+          <p className="mt-5 max-w-md text-lg leading-snug text-chalk/85 lg:text-xl">
+            Say what kit is free and what you&apos;re training. Get something new to try, from {EXERCISES.length} exercises. No signup.
+          </p>
+          <div className="mt-8 hidden max-w-sm lg:block">{actions}</div>
         </div>
-        <PhonePanel />
+        <LearnedWall className="mt-auto pt-8 lg:mt-0 lg:pt-0" />
+        <InstallBanner className="mt-6" />
+        <PhonePanel className="lg:col-start-2" />
       </section>
 
-      <BottomBar>
-        <ButtonLink href="/equipment">
-          Quick set
-          <ArrowRight />
-        </ButtonLink>
-        <ButtonLink href="/workout" variant="secondary" size="md" className="mt-2 w-full">
-          Plan a full workout
-        </ButtonLink>
-      </BottomBar>
+      <div className="contents lg:hidden">
+        <BottomBar>{actions}</BottomBar>
+      </div>
     </>
   );
 }

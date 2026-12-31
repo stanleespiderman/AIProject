@@ -12,7 +12,7 @@ import { muscleHref, parseEquipment, parseLevel, parseMuscle, resultsHref } from
 import { eligible } from "@/lib/recommend";
 
 const DOTS: Record<LevelChoice, { filled: number; color: string }> = {
-  any: { filled: 3, color: "text-volt" },
+  any: { filled: 3, color: "text-chalk" },
   beginner: { filled: 1, color: "text-easy" },
   intermediate: { filled: 2, color: "text-mid" },
   advanced: { filled: 3, color: "text-heat" },
@@ -69,8 +69,8 @@ export function LevelPicker() {
               aria-checked={active}
               disabled={disabled}
               onClick={() => setLevel(l.id)}
-              className={`flex items-center gap-4 rounded-3xl border-2 p-4 text-left transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-35 ${
-                active ? "border-volt bg-volt/10" : "border-line bg-panel"
+              className={`flex items-center gap-4 rounded-md border-2 p-4 text-left transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-35 ${
+                active ? "border-chalk bg-chalk/10" : "border-line bg-panel"
               }`}
             >
               <span className={`flex w-7 shrink-0 flex-col items-center gap-1 ${dots.color}`} aria-hidden="true">
@@ -84,7 +84,7 @@ export function LevelPicker() {
               </span>
               <span
                 className={`grid size-6 shrink-0 place-items-center rounded-full border-2 ${
-                  active ? "border-volt bg-volt text-ink" : "border-line text-transparent"
+                  active ? "border-chalk bg-chalk text-slate" : "border-line text-transparent"
                 }`}
                 aria-hidden="true"
               >

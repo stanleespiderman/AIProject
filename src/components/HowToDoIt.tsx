@@ -25,7 +25,7 @@ export function HowToDoIt({ exercise }: { exercise: Exercise }) {
   } = exercise;
 
   return (
-    <details className="group mt-4 rounded-2xl border border-line bg-panel-2/60">
+    <details className="group mt-4 rounded-md border border-chalk/30">
       <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 font-display text-lg font-extrabold tracking-wide uppercase [&::-webkit-details-marker]:hidden">
         How to do it
         <svg
@@ -38,7 +38,7 @@ export function HowToDoIt({ exercise }: { exercise: Exercise }) {
           strokeLinecap="round"
           strokeLinejoin="round"
           aria-hidden="true"
-          className="shrink-0 text-volt transition group-open:rotate-180"
+          className="shrink-0 transition group-open:rotate-180"
         >
           <path d="M6 9l6 6 6-6" />
         </svg>
@@ -46,7 +46,7 @@ export function HowToDoIt({ exercise }: { exercise: Exercise }) {
 
       <div className="space-y-5 px-4 pt-1 pb-5 text-[15px] leading-snug">
         {reviewStatus !== "approved" && (
-          <p className="rounded-xl border border-mid/40 bg-mid/10 px-3 py-2 text-xs text-fg/90">
+          <p className="rounded-md border border-mid/40 bg-mid/10 px-3 py-2 text-xs text-chalk/90">
             Guidance pending trainer review. Use a weight you can control.
           </p>
         )}
@@ -75,7 +75,7 @@ export function HowToDoIt({ exercise }: { exercise: Exercise }) {
                     <span className="font-semibold">{a.joint}</span>
                     {phase && <span className="text-muted"> ({phase.toLowerCase()})</span>}
                     {": about "}
-                    <span className="font-semibold text-volt">{a.target}°</span>
+                    <span className="font-semibold">{a.target}°</span>
                     <span className="text-muted">, {a.min}–{a.max}° is fine</span>
                     {a.note && <span className="block text-sm text-muted">{a.note}</span>}
                   </li>
@@ -114,7 +114,7 @@ export function HowToDoIt({ exercise }: { exercise: Exercise }) {
             <ul className="space-y-2">
               {safety.map((note, i) => (
                 <li key={`${i}-${note}`} className="flex gap-3">
-                  <Check width={16} height={16} className="mt-0.5 shrink-0 text-volt" />
+                  <Check width={16} height={16} className="mt-0.5 shrink-0 text-muted" />
                   <span>{note}</span>
                 </li>
               ))}
@@ -168,7 +168,7 @@ function capitalise(text: string): string {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
-      <h3 className="mb-2 text-xs font-semibold tracking-widest text-volt uppercase">{title}</h3>
+      <h3 className="mb-2 font-display text-lg leading-none font-extrabold uppercase">{title}</h3>
       {children}
     </section>
   );
@@ -179,7 +179,7 @@ function Steps({ items }: { items: string[] }) {
     <ol className="space-y-2">
       {items.map((step, i) => (
         <li key={`${i}-${step}`} className="flex gap-3">
-          <span className="grid size-6 shrink-0 place-items-center rounded-full bg-line text-xs font-bold">
+          <span className="grid size-6 shrink-0 place-items-center rounded bg-line text-xs font-bold">
             {i + 1}
           </span>
           <span>{step}</span>

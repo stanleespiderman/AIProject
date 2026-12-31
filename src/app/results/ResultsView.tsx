@@ -60,7 +60,7 @@ function ResultsList({
   const roll = (avoid: string[] = []) =>
     recommend({ all: EXERCISES, equipment, muscle, level, votes: readVotes(), moves: readMoves(), avoid });
 
-  // Votes and known moves are read once per roll, so marking one never reshuffles the tiles on screen.
+  // Votes and known moves are read once per roll, so marking one never reshuffles the list on screen.
   const [list, setList] = useState(() => roll());
   const [round, setRound] = useState(0);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -75,12 +75,9 @@ function ResultsList({
   const toggleTile = (id: string) => {
     const opening = openId !== id;
     setOpenId(opening ? id : null);
-    // The open tile moves to the top of the grid, so bring the top into view.
-    if (opening) window.scrollTo({ top: 0, behavior: "smooth" });
+    // Closing the row above shifts the page, so wait for the new layout.
+    if (opening) requestAnimationFrame(() => document.getElementById(`move-${id}`)?.scrollIntoView({ block: "start", behavior: "smooth" }));
   };
-
-  // The open tile always comes first; the rest keep their order below it.
-  const ordered = [...list].sort((a, b) => Number(b.id === openId) - Number(a.id === openId));
 
   // Until something is marked we can't tell what's new to them, so don't claim it.
   const marked = countMoves(EXERCISES, moves);
@@ -88,19 +85,19 @@ function ResultsList({
   const newCount = list.filter((ex) => !moves[ex.id]).length;
   const markHref = movesHref(muscle, resultsHref(equipment, muscle, level));
 
+  const muscleName = MUSCLE_LABEL[muscle].toLowerCase();
   const kit = EQUIPMENT.filter((e) => equipment.includes(e.id)).map((e) => e.label).join(", ");
 
   return (
     <>
       <StepHeader
         backHref={levelHref(equipment, muscle, level)}
-        step={`${MUSCLE_LABEL[muscle]} · ${level ? DIFFICULTY_LABEL[level] : "Any level"}`}
-        title={<>Your next {list.length} moves</>}
-        subtitle={<>With: {kit}</>}
+        title={`${list.length} ${list.length === 1 ? "move" : "moves"} for ${muscleName}`}
+        subtitle={`${level ? DIFFICULTY_LABEL[level] : "Any level"}. ${kit}.`}
       />
 
       {list.length < RESULTS_MIN && (
-        <p className="mb-4 rounded-2xl border border-mid/40 bg-mid/10 p-4 text-sm text-fg/90">
+        <p className="mb-4 rounded-md border border-mid/40 bg-mid/10 p-4 text-sm text-chalk/90">
           Only {list.length} {list.length === 1 ? "match" : "matches"} for this combo.{" "}
           {level && (
             <>
@@ -120,7 +117,7 @@ function ResultsList({
       <p className="mb-4 text-sm text-muted">
         {personalised ? (
           <>
-            <span className="font-semibold text-volt">
+            <span className="font-semibold text-chalk">
               {newCount} of {list.length}
             </span>{" "}
             new to you.{" "}
@@ -128,13 +125,13 @@ function ResultsList({
         ) : (
           "Know some of these already? "
         )}
-        <Link href={markHref} className="inline-block py-1 font-semibold text-fg underline underline-offset-4 hover:text-volt">
+        <Link href={markHref} className="inline-block py-1 font-semibold text-chalk underline underline-offset-4 hover:decoration-2">
           {personalised ? "Your moves" : "Mark them and see new ones first"}
         </Link>
       </p>
 
-      <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
-        {ordered.map((ex, i) => (
+      <div className="divide-y divide-line border-y border-line">
+        {list.map((ex, i) => (
           <ExerciseTile
             key={`${round}-${ex.id}`}
             exercise={ex}
@@ -150,15 +147,11 @@ function ResultsList({
         ))}
       </div>
 
-      <p className="mt-6 text-center text-xs text-muted">
-        Tap a tile for sets, form cues and video
-      </p>
-
       <InstallBanner title="Liked it? Add it to your home screen" className="mt-6" />
 
       <BottomBar>
         <Button onClick={shuffle}>
-          <Shuffle /> Shuffle
+          <Shuffle /> Show me others
         </Button>
       </BottomBar>
     </>
@@ -167,9 +160,12 @@ function ResultsList({
 
 export function ResultsSkeleton() {
   return (
-    <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4 pt-24" aria-busy="true" aria-label="Loading exercises">
-      {[0, 1, 2, 3, 4, 5].map((i) => (
-        <div key={i} className="h-28 animate-pulse rounded-3xl border border-line bg-panel" />
+    <div className="mt-44 divide-y divide-line border-y border-line" aria-busy="true" aria-label="Loading exercises">
+      {[0, 1, 2, 3, 4].map((i) => (
+        <div key={i} className="flex h-[5.25rem] flex-col justify-center gap-2.5">
+          <div className="h-5 w-3/5 animate-pulse rounded bg-panel-2" />
+          <div className="h-3.5 w-2/5 animate-pulse rounded bg-panel" />
+        </div>
       ))}
     </div>
   );

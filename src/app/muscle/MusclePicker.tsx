@@ -53,14 +53,14 @@ export function MusclePicker() {
               href={levelHref(equipment, m.id)}
               aria-disabled={disabled}
               tabIndex={disabled ? -1 : undefined}
-              className={`group flex min-h-28 flex-col justify-between rounded-3xl border border-line bg-panel p-4 transition active:scale-[0.97] ${
-                disabled ? "pointer-events-none opacity-35" : "hover:border-volt active:border-volt active:bg-volt active:text-ink"
+              className={`group flex min-h-28 flex-col justify-between rounded-md border border-line bg-panel p-4 transition active:scale-[0.97] ${
+                disabled ? "pointer-events-none opacity-35" : "hover:border-chalk/60 active:border-chalk active:bg-chalk active:text-slate"
               }`}
             >
-              <span className="font-display text-3xl leading-none font-extrabold uppercase italic">{m.label}</span>
-              <span className="flex items-center justify-between text-sm text-muted group-active:text-ink">
+              <span className="font-display text-3xl leading-none font-extrabold uppercase">{m.label}</span>
+              <span className="flex items-center justify-between text-sm text-muted group-active:text-slate">
                 {disabled ? "No moves" : `${count} moves`}
-                {!disabled && <ArrowRight width={18} height={18} className="text-volt group-active:text-ink" />}
+                {!disabled && <ArrowRight width={18} height={18} className="text-tape group-active:text-slate" />}
               </span>
             </Link>
           );
