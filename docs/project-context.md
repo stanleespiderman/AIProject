@@ -40,7 +40,7 @@ Purpose of this file: give a fresh Claude chat everything it needs to continue t
   - `src/lib/constants.ts`: equipment and muscle lists, labels, localStorage keys, disclaimer text
   - `README.md`: how to run locally, how to add exercises, where the payment stub lives
 - **localStorage keys:** `whatnext:equipment`, `whatnext:votes`, `whatnext:disclaimer-ack`, `whatnext:shuffles`, `whatnext:pro`.
-- **Design (app UI):** dark theme, near-black `#09090C`, lime accent `#D4FF3A`, Barlow Condensed (display) plus Inter (body).
+- **Design (app UI):** chalk `#F1EADB` on slate `#17191A`, orange tape accent `#E2552B`, Barlow Condensed (display) plus Inter (body).
 
 ## 4. Exercise data model
 
@@ -80,7 +80,7 @@ Purpose of this file: give a fresh Claude chat everything it needs to continue t
 **Final style (approved):** anatomical line-art on near-black. Key rules (full detail in `docs/exercise-image-design.md`):
 - One landscape 3:2 image, two panels with a thin divider. LEFT = START, RIGHT = END (static holds: SET-UP and HOLD). Same figure, size and camera in both panels. Side views: athlete faces LEFT. Figure fills about 85% of panel width.
 - Figure: gender-neutral anatomy mannequin, no clothes/hair/face, fine light-gray contour `#C9CCD2`, interior NOT filled, dim gray `#5B5F68` muscle-separation lines and light hatching. No 3D shading, gradients or glow.
-- Muscles: primary = outlined lime `#D4FF3A` with ~15% tint and dense fibre lines; secondary = thinner dashed lime outlines; nothing else highlighted. Lime only for muscles.
+- Muscles: primary = outlined orange `#E2552B` with ~15% tint and dense fibre lines; secondary = thinner dashed orange outlines; nothing else highlighted. Orange only for muscles.
 - Equipment: mid-gray `#7B8089` lines, only what the exercise needs.
 - Angle labels: white dashed reference lines, a small arc centred ON the named joint (never wrist/hand/foot), number with degree sign, same joint in both panels, and the drawn angle must match the number. Angle numbers are the only text allowed.
 - Safety: never draw rounded or over-arched backs, bar on the neck, sagging hips, extra limbs, etc.

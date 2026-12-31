@@ -10,7 +10,7 @@ import { FEEDBACK_KINDS, FEEDBACK_LIMITS, isFeedbackKind, type FeedbackKind } fr
 import { cloudEnabled, getSupabase } from "@/lib/supabase/client";
 
 const field =
-  "w-full rounded-2xl border border-line bg-panel px-4 text-base text-fg placeholder:text-muted/60 focus:border-volt focus:outline-none";
+  "w-full rounded-md border border-line bg-panel px-4 text-base text-chalk placeholder:text-muted/60 focus:border-tape focus:outline-none";
 
 /** Only follow in-app paths back, never another site. */
 function safePath(value: string | null): string | null {
@@ -67,7 +67,7 @@ export function FeedbackView() {
     return (
       <>
         <StepHeader backHref={backHref} step="Feedback" title="Tell us" />
-        <p className="rounded-2xl border border-mid/40 bg-mid/10 p-4 text-sm">
+        <p className="rounded-md border border-mid/40 bg-mid/10 p-4 text-sm">
           Feedback isn&apos;t set up on this deployment yet.
         </p>
       </>
@@ -95,7 +95,7 @@ export function FeedbackView() {
         subtitle={
           exercise ? (
             <>
-              About <span className="font-semibold text-fg">{exercise.name}</span>. What&apos;s wrong with it?
+              About <span className="font-semibold text-chalk">{exercise.name}</span>. What&apos;s wrong with it?
             </>
           ) : (
             "Wrong exercise info, something broken, or an idea. It all helps."
@@ -105,13 +105,13 @@ export function FeedbackView() {
 
       <form onSubmit={submit} className="grid gap-5" noValidate>
         <fieldset>
-          <legend className="mb-2 text-xs font-semibold tracking-widest text-volt uppercase">What&apos;s it about?</legend>
+          <legend className="mb-2 text-xs font-semibold tracking-wide text-tape uppercase">What&apos;s it about?</legend>
           <div className="grid gap-2">
             {FEEDBACK_KINDS.map((k) => (
               <label
                 key={k.id}
-                className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-3 transition ${
-                  kind === k.id ? "border-volt bg-volt/10" : "border-line bg-panel hover:border-muted"
+                className={`flex cursor-pointer items-start gap-3 rounded-md border p-3 transition ${
+                  kind === k.id ? "border-chalk bg-chalk/10" : "border-line bg-panel hover:border-muted"
                 }`}
               >
                 <input
@@ -120,7 +120,7 @@ export function FeedbackView() {
                   value={k.id}
                   checked={kind === k.id}
                   onChange={() => setKind(k.id)}
-                  className="mt-1 accent-[var(--color-volt)]"
+                  className="mt-1 accent-[var(--color-tape)]"
                 />
                 <span>
                   <span className="block font-semibold">{k.label}</span>
@@ -132,7 +132,7 @@ export function FeedbackView() {
         </fieldset>
 
         <label className="grid gap-2">
-          <span className="text-xs font-semibold tracking-widest text-volt uppercase">Details</span>
+          <span className="text-xs font-semibold tracking-wide text-tape uppercase">Details</span>
           <textarea
             rows={5}
             required
@@ -154,7 +154,7 @@ export function FeedbackView() {
         </label>
 
         <label className="grid gap-2">
-          <span className="text-xs font-semibold tracking-widest text-volt uppercase">Email (optional)</span>
+          <span className="text-xs font-semibold tracking-wide text-tape uppercase">Email (optional)</span>
           <input
             type="email"
             autoComplete="email"
@@ -180,7 +180,7 @@ export function FeedbackView() {
         />
 
         {error && (
-          <p role="alert" className="rounded-2xl border border-heat/40 bg-heat/10 p-3 text-sm">
+          <p role="alert" className="rounded-md border border-heat/40 bg-heat/10 p-3 text-sm">
             {error}
           </p>
         )}

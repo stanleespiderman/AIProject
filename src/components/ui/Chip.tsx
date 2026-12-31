@@ -13,16 +13,16 @@ export function Chip({ label, selected, onToggle }: ChipProps) {
       type="button"
       aria-pressed={selected}
       onClick={onToggle}
-      className={`flex min-h-14 items-center justify-between gap-3 rounded-2xl border px-4 text-left text-base font-semibold transition active:scale-[0.97] ${
+      className={`flex min-h-14 items-center justify-between gap-3 rounded-md border px-4 text-left text-base font-semibold transition active:scale-[0.97] ${
         selected
-          ? "border-volt bg-volt text-ink"
-          : "border-line bg-panel text-fg hover:border-muted"
+          ? "border-chalk bg-chalk text-slate"
+          : "border-line bg-panel text-chalk hover:border-muted"
       }`}
     >
       <span>{label}</span>
       <span
-        className={`grid size-6 shrink-0 place-items-center rounded-full border transition ${
-          selected ? "border-ink bg-ink text-volt" : "border-line"
+        className={`grid size-6 shrink-0 place-items-center rounded border transition ${
+          selected ? "border-slate bg-slate text-chalk" : "border-line"
         }`}
       >
         {selected && <Check width={14} height={14} strokeWidth={3} />}

@@ -96,13 +96,13 @@ export function GoogleAnalytics() {
   return (
     <aside aria-label="Google Analytics preferences" className="mx-auto w-full max-w-md px-4 pb-5 lg:max-w-5xl text-xs leading-relaxed text-muted">
       {consent === null || showSettings ? (
-        <div className="rounded-2xl border border-line bg-panel p-4">
-          <p className="font-semibold text-fg">Optional Google Analytics</p>
+        <div className="rounded-md border border-line bg-panel p-4">
+          <p className="font-semibold text-chalk">Optional Google Analytics</p>
           <p className="mt-2">Google Analytics helps us understand visits. If you allow it, Google receives a cookie ID and basic usage data. We don&apos;t send your exercise selections or account details. Optional analytics stays off until you allow it.</p>
           <p className="mt-2">Your choice is saved on this device. You can change it here at any time. <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer" className="underline">Google privacy policy</a>.</p>
           <div className="mt-3 flex flex-wrap gap-3">
-            <button type="button" className="rounded-xl bg-volt px-4 py-2 font-semibold text-ink" onClick={() => choose("granted")}>Allow analytics</button>
-            <button type="button" className="rounded-xl border border-line px-4 py-2 text-fg" onClick={() => choose("denied")}>No thanks</button>
+            <button type="button" className="rounded-md bg-tape px-4 py-2 font-semibold text-slate" onClick={() => choose("granted")}>Allow analytics</button>
+            <button type="button" className="rounded-md border border-line px-4 py-2 text-chalk" onClick={() => choose("denied")}>No thanks</button>
           </div>
         </div>
       ) : (

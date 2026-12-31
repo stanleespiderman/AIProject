@@ -31,12 +31,12 @@
 
 ## 3. Muscles (the main feature)
 
-- **Primary working muscles:** a clearly outlined anatomical muscle shape in **lime `#D4FF3A`**, with a very faint lime tint inside (about 15%) and **dense, clearly visible muscle-fibre striation lines** that follow the real fibre direction.
-- **Secondary (assisting) muscles:** the same lime but **thinner, dashed outlines** with only a few fibre lines, clearly weaker than the primary muscle.
+- **Primary working muscles:** a clearly outlined anatomical muscle shape in **orange `#e2552b`**, with a very faint orange tint inside (about 15%) and **dense, clearly visible muscle-fibre striation lines** that follow the real fibre direction.
+- **Secondary (assisting) muscles:** the same orange but **thinner, dashed outlines** with only a few fibre lines, clearly weaker than the primary muscle.
 - **Everything else:** dim gray anatomy lines only. Never highlight more muscles than the exercise needs.
 - **Visibility:** the primary muscles must be clearly visible from the chosen camera and must be the strongest-coloured thing in the image. If a secondary muscle looks as strong as a primary one, make it weaker.
 - **Only the listed muscles:** highlight exactly the muscles given for the exercise and no others (for example, do not highlight the biceps unless it is listed).
-- Lime is **reserved for muscles**. Nothing else in the image (equipment, lines, labels) may be lime.
+- Orange is **reserved for muscles**. Nothing else in the image (equipment, lines, labels) may be orange.
 - **Where each muscle sits** (draw it in the right place):
   - Pectoralis major: the fan-shaped muscle across the front of the chest, from the breastbone and collarbone to the upper arm. In a side view, draw the near-side pec as a full fan on the chest wall.
   - Deltoids: the cap of the shoulder (anterior = front, lateral = side, rear = back).
@@ -50,7 +50,7 @@
 ## 4. Equipment
 
 - Draw only the equipment named for the exercise. Nothing extra, no decorative gym background.
-- Same line-art style as the figure, in **mid-gray `#7B8089`** lines (slightly heavier, about 2 px, so it reads clearly), with at most a faint dark fill. Never lime.
+- Same line-art style as the figure, in **mid-gray `#7B8089`** lines (slightly heavier, about 2 px, so it reads clearly), with at most a faint dark fill. Never orange.
 - Equipment must look correct: a dumbbell is a dumbbell, a kettlebell is a kettlebell, a barbell has round plates, a resistance band is a flat band. Hands must grip it properly.
 - If a rack, bench, machine or mat is needed, draw it simply, in the same mid-gray lines.
 
@@ -102,8 +102,8 @@ If the exercise description would force an unsafe position, say so instead of dr
 1. Layout: 3:2, two panels with a thin divider, LEFT = start, RIGHT = end; same athlete, size and camera; athlete faces left in side views; figure fills about 85% of panel width.
 2. Style: anatomical line-art, light-gray contour on near-black, body interior not filled gray; no 3D shading, gradients or glow.
 3. Figure: exactly 2 arms and 2 legs, normal hands and feet, neutral spine.
-4. Equipment: right type, nothing extra, properly gripped, mid-gray lines, not lime.
-5. Muscles: the right ones highlighted and in the right place; primary = outlined lime with a faint tint and dense fibre lines; secondary = thinner dashed lime; nothing else highlighted.
+4. Equipment: right type, nothing extra, properly gripped, mid-gray lines, not orange.
+5. Muscles: the right ones highlighted and in the right place; primary = outlined orange with a faint tint and dense fibre lines; secondary = thinner dashed orange; nothing else highlighted.
 6. START and END clearly differ and match the description.
 7. Angles: every label is written with a tilde (`~90°`), each arc is centred on the named joint (never the wrist, hand or foot), the same joint is shown in both panels, and the drawn angle is within about 10 degrees of its number. If a key range is given, the faint wedge is drawn on that joint only. The pose looks natural, not rigid.
 8. No other text anywhere.

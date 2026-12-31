@@ -54,6 +54,11 @@ export const DISCLAIMER =
 export const STORAGE_KEYS = {
   equipment: "whatnext:equipment",
   votes: "whatnext:votes",
+  moves: "whatnext:moves",
+  /** The workout in progress: its exercises and finished sets. */
+  workout: "whatnext:workout",
+  /** Whether Tally counts out loud. */
+  coachVoice: "whatnext:coach-voice",
   disclaimer: "whatnext:disclaimer-ack",
   shuffles: "whatnext:shuffles",
   pro: "whatnext:pro",

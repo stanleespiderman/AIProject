@@ -14,7 +14,6 @@ const display = Barlow_Condensed({
   variable: "--font-display-face",
   subsets: ["latin"],
   weight: ["600", "800"],
-  style: ["normal", "italic"],
 });
 
 const body = Inter({
@@ -25,15 +24,15 @@ const body = Inter({
 export const metadata: Metadata = {
   title: "WhatNxt | Your next set in 10 seconds",
   description:
-    "Bored mid-workout or finished early? Pick your equipment and a muscle group and get your next exercises with sets, reps and form cues.",
+    "Bored of the exercises you know? Pick your equipment and a muscle and get ones you haven't tried, with sets, reps and form cues.",
   applicationName: "WhatNxt",
   icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
-  // iOS home-screen launch: full screen with a black status bar (matches the page, content starts below it).
+  // iOS home-screen launch: full screen with a black status bar (content starts below it).
   appleWebApp: { capable: true, title: "WhatNxt", statusBarStyle: "black" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#09090c",
+  themeColor: "#17191a",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",

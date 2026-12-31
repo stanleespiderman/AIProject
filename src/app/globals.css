@@ -1,18 +1,19 @@
 @import "tailwindcss";
 
-/* Design tokens. Use them as Tailwind classes: bg-ink, text-volt, border-line, font-display... */
+/* Chalk on a slate wall. Use as Tailwind classes: bg-slate, text-chalk, border-line, font-display...
+   Orange tape is for the one main action and small marks. "Selected" is solid chalk. */
 @theme {
-  --color-ink: #09090c;
-  --color-panel: #131318;
-  --color-panel-2: #1b1b22;
-  --color-line: #2a2a33;
-  --color-fg: #f4f4f5;
-  --color-muted: #9b9ba8;
-  --color-volt: #d4ff3a;
-  --color-volt-dim: #a8cc2a;
-  --color-heat: #ff5a36;
-  --color-easy: #3ddc97;
-  --color-mid: #ffb020;
+  --color-slate: #17191a;
+  --color-panel: #1f2324;
+  --color-panel-2: #292e2f;
+  --color-line: #3d4343;
+  --color-chalk: #f1eadb;
+  --color-muted: #b0aa9c;
+  --color-tape: #e2552b;
+  --color-tape-lit: #ee6a41;
+  --color-heat: #ff7a5c;
+  --color-easy: #8fc7a4;
+  --color-mid: #e8b04a;
 
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-display-face), ui-sans-serif, system-ui, sans-serif;
@@ -21,6 +22,27 @@
   --animate-pop: pop 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-grow: grow 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 
+  --animate-lay: lay 0.35s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  --animate-shake: shake 0.3s 0.28s linear both; /* waits for the punch to land */
+  --animate-crack: crack 0.01s 0.28s linear both; /* its keyframes also reveal marks in SetCoach */
+  --animate-tumble: tumble 0.9s cubic-bezier(0.4, 0, 0.9, 0.6) both;
+
+  @keyframes lay {
+    from { transform: translateY(-14px); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+  @keyframes crack {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes shake {
+    25% { transform: translate(-5px, 2px); }
+    50% { transform: translate(4px, -2px); }
+    75% { transform: translate(-2px, 1px); }
+  }
+  @keyframes tumble {
+    to { transform: translate(var(--dx), 70vh) rotate(var(--spin)); opacity: 0; }
+  }
   @keyframes rise {
     from { opacity: 0; transform: translateY(12px); }
     to { opacity: 1; transform: translateY(0); }
@@ -36,14 +58,38 @@
   }
 }
 
+/* One row of Tally's sheet, 8 frames. A finished one-shot holds its last frame.
+   Outside @theme: Tailwind drops theme keyframes that no --animate-* token uses. */
+@keyframes tally {
+  from { background-position-x: 0%; }
+  to { background-position-x: 100%; }
+}
+/* The fifth rep, then a run to the next spot: 1000ms of "strike" plus 560ms of "run".
+   Crouch at --from, glide up the diagonal, land at --land, run to --to. See Stage in SetCoach.tsx. */
+@keyframes tally-glide {
+  0%, 16% { transform: translate(var(--from), 0); }
+  16.03% { transform: translate(var(--from), calc(var(--s) * 0.18)); }
+  48.08% { transform: translate(var(--land), calc(var(--s) * -0.2)); }
+  56.09%, 64.1% { transform: translate(var(--land), 0); }
+  100% { transform: translate(var(--to), 0); }
+}
+@keyframes tally-line {
+  from { clip-path: inset(-12px 100% -12px -12px); }
+  to { clip-path: inset(-12px -12px -12px -12px); }
+}
+@keyframes tally-loop {
+  from { background-position-x: 0%; }
+  to { background-position-x: 114.2857%; }
+}
+
 :root {
   color-scheme: dark;
 }
 
 html,
 body {
-  background: var(--color-ink);
-  color: var(--color-fg);
+  background: var(--color-slate);
+  color: var(--color-chalk);
 }
 
 body {
@@ -52,12 +98,12 @@ body {
 }
 
 ::selection {
-  background: var(--color-volt);
-  color: var(--color-ink);
+  background: var(--color-tape);
+  color: var(--color-slate);
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-volt);
+  outline: 2px solid var(--color-chalk);
   outline-offset: 2px;
 }
 

@@ -137,3 +137,7 @@ export type BaseExercise = Pick<
 /** 1 = liked, -1 = disliked. Missing = neutral. */
 export type Vote = 1 | -1;
 export type VoteMap = Record<string, Vote>;
+
+/** known = did it before the app, learned = picked it up since. Missing = new to the user. */
+export type MoveStatus = "known" | "learned";
+export type MoveMap = Record<string, MoveStatus>;

@@ -49,13 +49,13 @@ src/
 │  ├─ equipment/page.tsx       # 2. Equipment picker (multi-select, remembered)
 │  ├─ muscle/                  # 3. Muscle picker (single select, tap to go)
 │  ├─ level/                   # 4. Level picker (Any / Beginner / Intermediate / Advanced)
-│  ├─ results/                 # 5. Tile grid + free Shuffle + votes
+│  ├─ results/                 # 5. Exercise list + free Shuffle + votes
 │  ├─ feedback/                # Feedback form (wrong exercise info, bugs, ideas). See docs/deploy-accounts.md
 │  ├─ api/feedback/route.ts    # Stores feedback in Supabase (server only)
 │  └─ unlock/page.tsx          # Paywall stub. Not linked from anywhere right now
 ├─ components/
 │  ├─ ui/                      # Generic building blocks: Button, Chip, DifficultyDots
-│  ├─ ExerciseTile.tsx         # One exercise: small tile, expands in place
+│  ├─ ExerciseTile.tsx         # One exercise: a list row, expands in place
 │  ├─ FeedbackLink.tsx         # Link to /feedback that remembers the current page
 │  ├─ MuscleParts.tsx          # "Muscle parts worked" reveal animation
 │  ├─ VoteButtons.tsx          # Thumbs up / down
@@ -91,7 +91,17 @@ docs/exercise-image-design.md                # style guide for exercise illustra
 
 ### Results screen
 
-Results are a two-column grid of tiles (difficulty dots, name, muscle groups). Tapping a tile opens it in place at full width and moves it to the top: image (only if `public/exercises/<id>.*` exists), form cues, "Muscle parts worked" (tap to reveal), sets x reps, How to do it, Watch form and votes. The X or tapping the header closes it. See `public/exercises/README.md` for adding images.
+Results are a list: name, muscles, level, sets x reps. Tapping a row opens it in place: image (only if `public/exercises/<id>.*` exists), form cues, "Muscle parts worked" (tap to reveal), sets x reps, How to do it, Watch form and votes. Tapping the row again closes it. See `public/exercises/README.md` for adding images.
+
+### Tally, the set coach
+
+"Do it with Tally" on an open tile starts a full-screen set. Tally (original artwork) counts at a chosen pace, says the count out loud, marks each rep on the wall and times the rest. He **does not detect reps**: the pace is a metronome, and the count can be corrected during the rest. Mid-set the whole screen is the stop button, because the user's hands are full. The logic is a pure reducer in `src/lib/setCoach.ts`. Distances, intervals and other uncountable formats don't get the button.
+
+His sprite sheet, `public/tally/sprites.webp`, is drawn by `scripts/build-tally-sprites.mjs`: seven animations (idle, run, mark, strike, rest, smash, cheer) of 8 frames, each frame a pose in that file. He is the chalk, so he marks reps with his own head, and flies across the first four to strike the fifth. Change a pose, run `npm run build:tally`, and add `-- --preview <dir>` to get a GIF. `<Tally play={["mark", "run", "idle"]} />` plays them in order and loops the last one. With reduced motion on, he holds still.
+
+### Workouts and the wall
+
+`/workout` plans a session before it starts: pick up to 3 muscles (biceps and triceps are separate here), kit and length. `buildWorkout()` in `src/lib/workout.ts` splits the exercises between them, varies movement patterns, puts compound lifts first, leaves out advanced lifts the user hasn't marked, and adds at most two moves that are new to them. Each finished set lays a brick, one row per exercise. When every exercise is done or skipped, three hits break the wall and the workout is over. Progress is kept in `localStorage`, so a refresh or a locked phone doesn't lose it.
 
 ### How the flow works
 
@@ -104,7 +114,9 @@ Results are a two-column grid of tiles (difficulty dots, name, muscle groups). T
   5. The draw is weighted random: 👍 = 3× as likely, 👎 = 0.25×, neutral = 1×. The weights are in `VOTE_WEIGHT`.
   6. With a level picked (`lv=beginner|intermediate|advanced`, absent = any), only exercises of that difficulty are drawn.
   7. A shuffle avoids the tiles currently on screen when the pool is big enough.
-- Votes are read once per roll, so tapping 👍/👎 never reshuffles the cards you're looking at.
+  8. Exercises **new to the user** (not marked "Knew it" or "Learned it", and not 👎'd) are drawn before ones they know, ahead of the image rule. A muscle's own exercises still come before secondary matches.
+- `/moves` is where people mark moves and see how many they knew and have learned, by muscle. The same buttons are on every open tile. Logic is in `src/lib/moves.ts`; signed-in users sync through the `exercise_moves` table (`supabase/migrations/20261230000000_exercise_moves.sql`, **run it before deploying**).
+- Votes and moves are read once per roll, so tapping them never reshuffles the cards you're looking at.
 
 ### localStorage keys
 
@@ -114,6 +126,9 @@ All keys are listed in `STORAGE_KEYS` in `src/lib/constants.ts`:
 | --- | --- |
 | `whatnext:equipment` | Last equipment selection |
 | `whatnext:votes` | `{ [exerciseId]: 1 \| -1 }` |
+| `whatnext:moves` | `{ [exerciseId]: "known" \| "learned" }`; unmarked = new to the user |
+| `whatnext:workout` | The workout in progress |
+| `whatnext:coach-voice` | Whether Tally counts out loud |
 | `whatnext:disclaimer-ack` | Disclaimer dismissed |
 | `whatnext:shuffles` | Unused: Shuffle is free and unlimited |
 | `whatnext:pro` | Set only by `grantPro()` after a real payment |

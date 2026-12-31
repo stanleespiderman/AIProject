@@ -22,16 +22,16 @@ export function InstallBanner({ title = "Keep WhatNxt on your home screen", clas
   return (
     <aside
       aria-label="Install WhatNxt"
-      className={`relative flex animate-rise lg:hidden items-center gap-3 rounded-3xl border border-line bg-panel p-3 pr-11 ${className}`}
+      className={`relative flex animate-rise lg:hidden items-center gap-3 rounded-md border border-line bg-panel p-3 pr-11 ${className}`}
     >
-      <Image src="/icons/icon-192.png" alt="" width={48} height={48} className="size-12 shrink-0 rounded-2xl" />
+      <Image src="/icons/icon-192.png" alt="" width={48} height={48} className="size-12 shrink-0 rounded-md" />
       <div className="min-w-0 flex-1">
         <p className="font-display text-lg leading-tight font-extrabold uppercase">{title}</p>
         {mode === "native" ? (
           <p className="text-sm text-muted">Opens full screen, one tap away.</p>
         ) : (
           <p className="text-sm text-muted">
-            Tap <ShareIcon /> then <span className="font-semibold text-fg">Add to Home Screen</span>.
+            Tap <ShareIcon /> then <span className="font-semibold text-chalk">Add to Home Screen</span>.
           </p>
         )}
       </div>
@@ -39,7 +39,7 @@ export function InstallBanner({ title = "Keep WhatNxt on your home screen", clas
         <button
           type="button"
           onClick={() => void promptInstall()}
-          className="h-10 shrink-0 rounded-xl bg-volt px-4 font-display text-base font-extrabold tracking-wide text-ink uppercase transition active:scale-95"
+          className="h-10 shrink-0 rounded-md bg-tape px-4 font-display text-base font-extrabold tracking-wide text-slate uppercase transition active:scale-95"
         >
           Install
         </button>
@@ -48,7 +48,7 @@ export function InstallBanner({ title = "Keep WhatNxt on your home screen", clas
         type="button"
         onClick={dismissInstall}
         aria-label="Not now"
-        className="absolute top-1.5 right-1.5 grid size-8 place-items-center rounded-full text-muted transition hover:text-fg active:scale-90"
+        className="absolute top-1.5 right-1.5 grid size-8 place-items-center rounded-full text-muted transition hover:text-chalk active:scale-90"
       >
         <Close width={14} height={14} strokeWidth={3} />
       </button>
@@ -70,7 +70,7 @@ function ShareIcon() {
       strokeLinejoin="round"
       aria-label="the Share button"
       role="img"
-      className="inline -translate-y-0.5 text-volt"
+      className="inline -translate-y-0.5 text-tape"
     >
       <path d="M12 15V3M8 7l4-4 4 4M6 11H5a1 1 0 00-1 1v8a1 1 0 001 1h14a1 1 0 001-1v-8a1 1 0 00-1-1h-1" />
     </svg>

@@ -33,3 +33,12 @@ export function levelHref(equipment: EquipmentId[], muscle: MuscleGroup, level: 
 export function resultsHref(equipment: EquipmentId[], muscle: MuscleGroup, level: Difficulty | null = null): string {
   return `/results?eq=${equipment.join(",")}&m=${muscle}${level ? `&lv=${level}` : ""}`;
 }
+
+/** A results link passed as ?from=. Anything else is ignored, so it can't send people off-site. */
+export function safeResultsPath(value: string | null): string | null {
+  return value?.startsWith("/results?") ? value : null;
+}
+
+export function movesHref(muscle: MuscleGroup, from: string): string {
+  return `/moves?${new URLSearchParams({ m: muscle, from })}`;
+}
